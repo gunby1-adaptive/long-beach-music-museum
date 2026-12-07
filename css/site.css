@@ -545,3 +545,5 @@ section { position: relative; padding: clamp(72px, 11vw, 160px) 0; }
 .poster-row .marquee-track li:nth-child(even) img { transform: rotate(1deg); }
 .poster-row .marquee-track li:hover img { filter: saturate(1.05); transform: rotate(0) scale(1.06); box-shadow: 0 24px 60px rgba(0,0,0,.7); }
 .poster-row-rev .marquee-track { animation-direction: reverse; }
+.poster-credit { margin-top: clamp(28px, 4vw, 48px); max-width: 980px; font-size: .82rem; line-height: 1.55; opacity: .6; }
+.poster-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
