@@ -504,3 +504,24 @@ section { position: relative; padding: clamp(72px, 11vw, 160px) 0; }
   .js .panel::after { display: none; }
   .js [data-parallax] { translate: none !important; }
 }
+
+/* ---------- The Space: vintage brochure backdrop ---------- */
+.space { overflow: hidden; }
+.space-bg {
+  position: absolute; left: 0; right: 0; top: 0; height: min(120vh, 1200px);
+  background: url("../assets/img/brochure-waterfront.jpg") 50% 40% / cover no-repeat;
+  opacity: .42;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, transparent 100%);
+          mask-image: linear-gradient(180deg, #000 0%, #000 35%, transparent 100%);
+  animation: drift 40s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.space-bg::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(10,10,10,.85) 0%, rgba(10,10,10,.35) 55%, rgba(10,10,10,.15) 100%);
+}
+@keyframes drift { from { transform: scale(1.04); } to { transform: scale(1.12) translate(-1.5%, 1%); } }
+.space .wrap, .space .panel-wave { position: relative; z-index: 1; }
+.space .panel-wave { position: absolute; }
+.space .mega { text-shadow: 0 6px 30px rgba(0,0,0,.55); }
+.space-credit { margin-top: 1.5em; font-size: .8rem; color: var(--muted-dark); font-style: italic; }
