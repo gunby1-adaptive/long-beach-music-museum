@@ -454,8 +454,10 @@ section { position: relative; padding: clamp(72px, 11vw, 160px) 0; }
 .mission { overflow: hidden; }
 .mission-map {
   position: absolute; inset: 0;
-  background: url("../assets/img/map-long-beach.svg") center / cover no-repeat;
-  opacity: .1; filter: sepia(.4);
+  /* 1936 "Handy Guide Map" published by the City of Long Beach, cropped to the map panel */
+  background: url("../assets/img/map-1936.jpg") 58% 78% / cover no-repeat;
+  opacity: .16; filter: grayscale(1) sepia(.5) contrast(1.15);
+  mix-blend-mode: multiply;
   transform: scale(1.06); pointer-events: none;
 }
 .mission .wrap { position: relative; }
