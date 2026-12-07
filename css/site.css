@@ -380,19 +380,18 @@ section { position: relative; padding: clamp(72px, 11vw, 160px) 0; }
 
 /* ---------- Footer: logo and wave side by side ---------- */
 .site-footer { background: var(--ink); color: var(--muted-dark); position: relative; z-index: 0; overflow: hidden; padding: clamp(22px, 3vw, 36px) 0; border-top: 1px solid rgba(255,255,255,.08); }
-.footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 40px; }
+.footer-inner { display: grid; gap: clamp(18px, 2.4vw, 28px); }
 .footer-brand { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 32px); }
 .footer-logo { width: clamp(76px, 8vw, 110px); height: auto; flex: none; }
-.footer-wave { opacity: .9; }
-.footer-wave img { height: clamp(60px, 7vw, 100px); width: auto; max-width: none; animation: bob 6s ease-in-out infinite alternate; }
-@keyframes bob { to { transform: translateX(-3%) translateY(4px); } }
-.footer-meta { display: grid; justify-items: end; text-align: right; gap: 4px; }
+/* the wave fills all the space to the right of the logo */
+.footer-wave { flex: 1; min-width: 0; opacity: .9; overflow: hidden; }
+.footer-wave img { display: block; width: 104%; max-width: none; height: clamp(56px, 7vw, 96px); animation: bob 6s ease-in-out infinite alternate; }
+@keyframes bob { to { transform: translateX(-3%) translateY(3px); } }
+/* one line at the very bottom */
+.footer-meta { display: flex; align-items: baseline; gap: 8px 28px; flex-wrap: wrap; font-size: .82rem;
+  padding-top: 14px; border-top: 1px solid rgba(255,255,255,.08); }
 .footer-meta p { margin: 0; }
-.footer-meta .to-top { margin-top: 6px; }
-@media (max-width: 640px) {
-  .footer-inner { justify-content: flex-start; }
-  .footer-meta { justify-items: start; text-align: left; }
-}
+.footer-meta .to-top { margin-left: auto; }
 .small { font-size: .85rem; }
 .to-top { font-weight: 800; text-transform: uppercase; letter-spacing: .14em; font-size: .78rem; color: var(--white); text-decoration: none; }
 

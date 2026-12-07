@@ -91,7 +91,7 @@
         countObs.unobserve(el);
         (function step(now) {
           var p = Math.min(1, (now - start) / 1400);
-          el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
+          el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))) + (el.getAttribute("data-suffix") || "");
           if (p < 1) requestAnimationFrame(step);
         })(start);
       });
