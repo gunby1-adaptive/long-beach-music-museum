@@ -54,7 +54,7 @@
   <main id="main">
 
     <!-- ============ HERO ============ -->
-    <section class="hero" aria-labelledby="hero-title">
+    <section class="hero panel" aria-labelledby="hero-title">
       <div class="hero-media" aria-hidden="true">
         <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="assets/video/reel-poster.jpg">
           <source src="assets/video/hero-loop-sm.mp4" type="video/mp4" media="(max-width: 760px)">
@@ -79,10 +79,48 @@
         </div>
       </div>
 
-      <!-- Signature soundwave: artist names ride the wave -->
+      <!-- Names column: scrolls upward, each name lights up as it passes "Celebrating",
+           then fades out under the menu bar. Edit the list here; JS duplicates it for the loop. -->
+      <div class="names-col" aria-label="Musicians from Long Beach">
+        <ul class="names-list">
+          <li>WAR</li>
+          <li>Snoop Dogg</li>
+          <li>Jenni Rivera</li>
+          <li>Sublime</li>
+          <li>Frank Ocean</li>
+          <li>The Carpenters</li>
+          <li>Warren G</li>
+          <li>Nate Dogg</li>
+          <li>Thelma Houston</li>
+          <li>Nitty Gritty Dirt Band</li>
+          <li>Marilyn Horne</li>
+          <li>Spike Jones</li>
+          <li>Giveon</li>
+          <li>Vince Staples</li>
+          <li>T.S.O.L.</li>
+          <li>Cold War Kids</li>
+          <li>Daz Dillinger</li>
+          <li>RBX</li>
+          <li>Jeff Hanneman</li>
+          <li>Melissa Etheridge</li>
+          <li>The Pyramids</li>
+          <li>Long Beach Dub Allstars</li>
+          <li>Rival Sons</li>
+          <li>half•alive</li>
+          <li>Tha Eastsidaz</li>
+          <li>The Dove Shack</li>
+          <li>Twinz</li>
+          <li>LBC Crew</li>
+          <li>Lupillo Rivera</li>
+          <li>Adrian Young</li>
+          <li>Brooks Wackerman</li>
+          <li>The Streetwalkin' Cheetahs</li>
+        </ul>
+      </div>
+
+      <!-- Signature soundwave -->
       <div class="hero-wave">
         <canvas class="soundwave" data-mode="hero" aria-hidden="true"></canvas>
-        <p class="sr-only">Legacy artists: WAR, Snoop Dogg, Warren G, Nate Dogg, Sublime, Nitty Gritty Dirt Band, Thelma Houston, Jenni Rivera and many more.</p>
       </div>
     </section>
 
@@ -98,14 +136,22 @@
     </aside>
 
     <!-- ============ MISSION ============ -->
-    <section class="mission section-light" id="mission" aria-labelledby="mission-title">
+    <section class="mission section-light panel" id="mission" aria-labelledby="mission-title">
+      <!-- Ghosted map: assets/img/map-long-beach.svg is a drawn stand-in.
+           Swap in a scan of a real public-domain vintage map when we have one. -->
+      <div class="mission-map" aria-hidden="true"></div>
       <div class="wrap">
-        <p class="eyebrow reveal">Our Mission <span class="dot"></span> Since 2025</p>
-        <h2 id="mission-title" class="mega reveal">
-          <span class="fill-text">Long Beach</span>
-          made the music.
-          <span class="red">We're telling the story.</span>
-        </h2>
+        <div class="mission-top">
+          <div class="mission-head">
+            <p class="eyebrow reveal">Our Mission <span class="dot"></span> Since 2025</p>
+            <h2 id="mission-title" class="mega reveal">
+              <span class="fill-text">Long Beach</span>
+              made the music.
+              <span class="red">We're telling the story.</span>
+            </h2>
+          </div>
+          <img class="mission-logo reveal" src="assets/logo/lbmm-logo-color.png" alt="Long Beach Music Museum logo" width="900" height="765" loading="lazy">
+        </div>
         <div class="mission-grid">
           <p class="lede reveal">We have begun the work of identifying and celebrating Long Beach musicians who have had a significant impact on culture, both historically and in the modern era.</p>
           <p class="reveal">That gives us the chance to focus on emerging artists as well as legacy artists like <strong>WAR</strong>, <strong>Snoop Dogg</strong>, <strong>Warren G</strong>, <strong>Nate Dogg</strong>, <strong>Sublime</strong>, the <strong>Nitty Gritty Dirt Band</strong>, <strong>Thelma Houston</strong>, <strong>Jenni Rivera</strong> and many more.</p>
@@ -113,10 +159,9 @@
       </div>
     </section>
 
-    <div class="wave-divider" aria-hidden="true"><canvas class="soundwave" data-mode="divider" data-bg="dark"></canvas></div>
-
     <!-- ============ LEGACY ARTISTS ============ -->
-    <section class="artists section-dark" id="artists" aria-labelledby="artists-title">
+    <section class="artists section-dark panel" id="artists" aria-labelledby="artists-title">
+      <div class="panel-wave" aria-hidden="true"><canvas class="soundwave" data-mode="divider"></canvas></div>
       <div class="wrap artists-head">
         <div>
           <p class="eyebrow reveal">Legacy Artists</p>
@@ -150,7 +195,7 @@
     </section>
 
     <!-- ============ PHOTO REEL (from the pop-ups) ============ -->
-    <section class="photo-reel section-dark" aria-label="Photos from the museum pop-ups">
+    <section class="photo-reel section-dark panel" aria-label="Photos from the museum pop-ups">
       <div class="marquee" data-speed="40">
         <ul class="marquee-track">
           <li><img src="assets/img/perf-hat-singer-800.jpg" alt="Singer in a white hat performing at the museum pop-up" loading="lazy" width="800" height="601"></li>
@@ -168,7 +213,7 @@
     </section>
 
     <!-- ============ LEADERSHIP & BOARD ============ -->
-    <section class="leadership section-navy" id="leadership" aria-labelledby="leadership-title">
+    <section class="leadership section-navy panel" id="leadership" aria-labelledby="leadership-title">
       <div class="wrap split">
         <div>
           <p class="eyebrow reveal">Leadership and Board</p>
@@ -187,7 +232,7 @@
     </section>
 
     <!-- ============ FOUNDER ============ -->
-    <section class="founder section-light" id="founder" aria-labelledby="founder-title">
+    <section class="founder section-light panel" id="founder" aria-labelledby="founder-title">
       <div class="wrap founder-grid">
         <figure class="founder-figure reveal">
           <img src="assets/img/nbf-posters-1600.jpg" srcset="assets/img/nbf-posters-800.jpg 800w, assets/img/nbf-posters-1600.jpg 1600w" sizes="(max-width: 900px) 100vw, 45vw" alt="Posters from several years of the New Blues Festival in Long Beach" loading="lazy" width="1600" height="1512">
@@ -208,10 +253,9 @@
       </div>
     </section>
 
-    <div class="wave-divider" aria-hidden="true"><canvas class="soundwave" data-mode="divider" data-bg="dark"></canvas></div>
-
     <!-- ============ THE SPACE ============ -->
-    <section class="space section-dark" id="space" aria-labelledby="space-title">
+    <section class="space section-dark panel" id="space" aria-labelledby="space-title">
+      <div class="panel-wave" aria-hidden="true"><canvas class="soundwave" data-mode="divider"></canvas></div>
       <div class="wrap">
         <p class="eyebrow reveal">The Space</p>
         <h2 id="space-title" class="mega reveal">Students.<br><span class="red">Seniors.</span><br><span class="blue-light">Veterans.</span></h2>
@@ -231,7 +275,7 @@
     </section>
 
     <!-- ============ LONG BEACH BLUES SOCIETY ============ -->
-    <section class="lbbs section-light" id="blues-society" aria-labelledby="lbbs-title">
+    <section class="lbbs section-light panel" id="blues-society" aria-labelledby="lbbs-title">
       <div class="wrap">
         <div class="lbbs-head">
           <div>
@@ -259,7 +303,7 @@
     </section>
 
     <!-- ============ EVENTS (ON HOLD: hidden until confirmed) ============ -->
-    <section class="events section-navy" id="events" aria-labelledby="events-title" hidden>
+    <section class="events section-navy panel" id="events" aria-labelledby="events-title" hidden>
       <div class="wrap events-grid">
         <div>
           <p class="eyebrow gold">Coming up · December 15</p>
@@ -281,7 +325,7 @@
     </section>
 
     <!-- ============ SUPPORT ============ -->
-    <section class="support" id="support" aria-labelledby="support-title">
+    <section class="support panel" id="support" aria-labelledby="support-title">
       <canvas class="soundwave support-wave" data-mode="support" aria-hidden="true"></canvas>
       <div class="wrap support-inner">
         <p class="eyebrow reveal">Support Us</p>
@@ -296,7 +340,7 @@
     </section>
 
     <!-- ============ CONTACT ============ -->
-    <section class="contact section-dark" id="contact" aria-labelledby="contact-title">
+    <section class="contact section-dark panel" id="contact" aria-labelledby="contact-title">
       <div class="wrap">
         <p class="eyebrow reveal">Contact</p>
         <h2 id="contact-title" class="display reveal">Say hello.</h2>
@@ -318,7 +362,7 @@
   </main>
 
   <!-- ============ FOOTER ============ -->
-  <footer class="site-footer">
+  <footer class="site-footer panel">
     <div class="footer-wave" aria-hidden="true">
       <img src="assets/logo/blue-wave.svg" alt="" width="1872" height="685">
     </div>

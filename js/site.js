@@ -201,13 +201,13 @@
 
   /* =========================================================
      SOUNDWAVE
-     A twisted red/blue ribbon, rebuilt from the sizzle reel.
-     It starts flat like water on the left and swells into sound.
+     A twisted ribbon, rebuilt from the sizzle reel. It starts flat
+     like water on the left and swells into sound. In the hero it is
+     rendered as polished glass with gradient color.
      Scrolling pumps energy into every wave on the page.
      ========================================================= */
   var RED = [177, 39, 52], RED_HI = [232, 72, 88];
   var BLUE = [26, 66, 216], BLUE_HI = [110, 140, 255];
-  var ARTISTS = ["WAR", "Snoop Dogg", "Warren G", "Nate Dogg", "Sublime", "Nitty Gritty Dirt Band", "Thelma Houston", "Jenni Rivera", "and many more"];
 
   var energy = 0, lastY = window.scrollY;
   window.addEventListener("scroll", function () {
@@ -221,9 +221,10 @@
     return "rgb(" + Math.round(a[0] + (b[0] - a[0]) * t) + "," + Math.round(a[1] + (b[1] - a[1]) * t) + "," + Math.round(a[2] + (b[2] - a[2]) * t) + ")";
   }
   function smooth(u) { return u * u * (3 - 2 * u); }
+  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
   var PRESETS = {
-    hero:    { cy: 0.38, amp: 0.30, width: 0.075, cycles: 6.5, twists: 3.2, speed: 1.5, env: "rise" },
+    hero:    { cy: 0.5,  amp: 0.34, width: 0.10,  cycles: 6,   twists: 3.2, speed: 1.4, env: "rise", glass: true },
     divider: { cy: 0.5,  amp: 0.34, width: 0.10,  cycles: 5.5, twists: 2.6, speed: 1.1, env: "bell" },
     mini:    { cy: 0.5,  amp: 0.30, width: 0.10,  cycles: 3.2, twists: 1.8, speed: 1.6, env: "bell" },
     support: { cy: 0.55, amp: 0.22, width: 0.05,  cycles: 4,   twists: 2,   speed: 0.7, env: "flat" }
@@ -246,27 +247,23 @@
   }
   Wave.prototype.resize = function () {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var r = this.c.getBoundingClientRect();
-    this.w = Math.max(1, r.width); this.h = Math.max(1, r.height);
+    this.w = Math.max(1, this.c.offsetWidth); this.h = Math.max(1, this.c.offsetHeight);
     this.c.width = Math.round(this.w * dpr); this.c.height = Math.round(this.h * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (this.mode === "hero") this.layoutText();
-  };
-  Wave.prototype.layoutText = function () {
-    var size = Math.max(16, Math.min(34, this.w / 42));
-    this.font = "400 " + size + "px " + getComputedStyle(doc).getPropertyValue("--font-display");
-    this.ctx.font = this.font;
-    var parts = [];
-    ARTISTS.forEach(function (name) { parts.push({ t: name.toUpperCase(), accent: false }); parts.push({ t: "  ✦  ", accent: true }); });
-    var chars = [], x = 0, ctx = this.ctx;
-    parts.forEach(function (p) {
-      for (var i = 0; i < p.t.length; i++) {
-        var ch = p.t[i], cw = ctx.measureText(ch).width;
-        chars.push({ ch: ch, x: x, w: cw, accent: p.accent });
-        x += cw + size * 0.04;
-      }
-    });
-    this.chars = chars; this.textLen = x; this.fontSize = size;
+    if (this.p.glass) {
+      var ctx = this.ctx;
+      // front face: hot red into magenta into blue
+      this.gFront = ctx.createLinearGradient(0, 0, this.w, 0);
+      this.gFront.addColorStop(0, "#ff5a6e");
+      this.gFront.addColorStop(0.35, "#e0303f");
+      this.gFront.addColorStop(0.62, "#b43fd0");
+      this.gFront.addColorStop(1, "#5b7cff");
+      // back face: deep royal blue into cyan
+      this.gBack = ctx.createLinearGradient(0, 0, this.w, 0);
+      this.gBack.addColorStop(0, "#1a42d8");
+      this.gBack.addColorStop(0.5, "#3c8cff");
+      this.gBack.addColorStop(1, "#1530a8");
+    }
   };
 
   Wave.prototype.ribbon = function (t, boost) {
@@ -277,41 +274,79 @@
     var k = (p.cycles * Math.PI * 2) / w;
     var tw = (p.twists * Math.PI * 2) / w;
     var ph = t * p.speed + this.seed;
-    var prevTop, prevBot, prevX;
+    var tops = [], bots = [], xs = [], faces = [], glints = [];
 
     for (var i = 0; i <= n; i++) {
       var x = (i / n) * w, u = x / w;
       var env = envelope(p.env, u);
-      // a little "audio" life in the amplitude
       var pulse = 0.78 + 0.22 * Math.sin(t * 2.1 + u * 7 + this.seed) * Math.sin(t * 0.7 + u * 3);
       var cy = h * p.cy + amp * env * pulse * Math.sin(k * x - ph);
       var theta = tw * x - t * p.speed * 0.8;
       var cs = Math.cos(theta);
       var hw = half * (0.35 + 0.65 * env) * cs;
-      var top = cy - hw, bot = cy + hw;
-      if (i > 0) {
-        var face = cs >= 0;
-        var glint = Math.pow(Math.abs(Math.sin(theta)), 3);
-        var shade = 0.25 + 0.75 * Math.abs(cs);
-        if (this.mode === "support") {
-          // On the red Support block: white front, navy back
-          ctx.fillStyle = face ? mix([255, 220, 220], [255, 255, 255], glint) : mix([11, 20, 48], [40, 60, 140], glint);
-        } else {
-          ctx.fillStyle = face ? mix(RED, RED_HI, glint * 0.8) : mix(BLUE, BLUE_HI, glint * 0.8);
-        }
-        ctx.globalAlpha = (this.mode === "support" ? 0.9 : 1) * Math.min(1, 0.35 + shade);
-        ctx.beginPath();
-        ctx.moveTo(prevX, prevTop);
-        ctx.lineTo(x + 0.6, top);
-        ctx.lineTo(x + 0.6, bot);
-        ctx.lineTo(prevX, prevBot);
-        ctx.closePath();
-        ctx.fill();
+      xs.push(x); tops.push(cy - hw); bots.push(cy + hw);
+      faces.push(cs >= 0); glints.push(Math.pow(Math.abs(Math.sin(theta)), 3));
+    }
+
+    for (var j = 1; j <= n; j++) {
+      var face = faces[j], glint = glints[j];
+      var shade = Math.abs(bots[j] - tops[j]) / (half * 2);
+      if (p.glass) {
+        // translucent tinted glass body
+        ctx.globalAlpha = 0.5 + 0.38 * shade;
+        ctx.fillStyle = face ? this.gFront : this.gBack;
+      } else if (this.mode === "support") {
+        ctx.globalAlpha = 0.9;
+        ctx.fillStyle = face ? mix([255, 220, 220], [255, 255, 255], glint) : mix([11, 20, 48], [40, 60, 140], glint);
+      } else {
+        ctx.globalAlpha = Math.min(1, 0.6 + shade);
+        ctx.fillStyle = face ? mix(RED, RED_HI, glint * 0.8) : mix(BLUE, BLUE_HI, glint * 0.8);
       }
-      prevX = x; prevTop = top; prevBot = bot;
+      quad(ctx, xs[j - 1], tops[j - 1], bots[j - 1], xs[j], tops[j], bots[j]);
+
+      if (p.glass) {
+        // specular sheen hugging the leading edge
+        ctx.globalAlpha = 0.12 + 0.6 * glint;
+        ctx.fillStyle = "#ffffff";
+        var s0 = tops[j - 1] + (bots[j - 1] - tops[j - 1]) * 0.22;
+        var s1 = tops[j] + (bots[j] - tops[j]) * 0.22;
+        quad(ctx, xs[j - 1], tops[j - 1], s0, xs[j], tops[j], s1);
+      }
     }
     ctx.globalAlpha = 1;
+
+    if (p.glass) {
+      // glowing rim light on both edges
+      ctx.save();
+      ctx.lineJoin = "round";
+      ctx.shadowColor = "rgba(140, 160, 255, .9)";
+      ctx.shadowBlur = 16;
+      ctx.strokeStyle = "rgba(255,255,255,.75)";
+      ctx.lineWidth = 1.4;
+      strokeLine(ctx, xs, tops);
+      ctx.shadowColor = "rgba(255, 80, 110, .7)";
+      ctx.strokeStyle = "rgba(255,255,255,.35)";
+      ctx.lineWidth = 1;
+      strokeLine(ctx, xs, bots);
+      ctx.restore();
+    }
   };
+
+  function quad(ctx, x0, a0, b0, x1, a1, b1) {
+    ctx.beginPath();
+    ctx.moveTo(x0, a0);
+    ctx.lineTo(x1 + 0.6, a1);
+    ctx.lineTo(x1 + 0.6, b1);
+    ctx.lineTo(x0, b0);
+    ctx.closePath();
+    ctx.fill();
+  }
+  function strokeLine(ctx, xs, ys) {
+    ctx.beginPath();
+    ctx.moveTo(xs[0], ys[0]);
+    for (var i = 1; i < xs.length; i++) ctx.lineTo(xs[i], ys[i]);
+    ctx.stroke();
+  }
 
   // Ghost echo lines behind the ribbon (like the reel's motion trail)
   Wave.prototype.echoes = function (t, boost, color, count) {
@@ -332,59 +367,14 @@
     ctx.globalAlpha = 1;
   };
 
-  Wave.prototype.names = function (t) {
-    if (!this.chars) return;
-    var ctx = this.ctx, w = this.w, h = this.h;
-    var base = h * 0.8, amp = h * 0.07, k = (2.2 * Math.PI * 2) / w;
-    var offset = (t * 60) % this.textLen;
-    ctx.font = this.font;
-    ctx.textBaseline = "middle";
-    var reps = Math.ceil((w + 200) / this.textLen) + 1;
-    for (var r = 0; r < reps; r++) {
-      for (var i = 0; i < this.chars.length; i++) {
-        var c = this.chars[i];
-        var x = c.x + r * this.textLen - offset;
-        if (x < -60 || x > w + 60) continue;
-        var u = Math.max(0, Math.min(1, x / w));
-        var env = envelope("rise", u);
-        var phase = k * x - t * 1.2;
-        var y = base + amp * env * Math.sin(phase);
-        var slope = amp * env * k * Math.cos(phase);
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(Math.atan(slope));
-        ctx.fillStyle = c.accent ? "#e7b53c" : "rgba(255,255,255," + (0.55 + 0.45 * env) + ")";
-        ctx.fillText(c.ch, 0, 0);
-        ctx.restore();
-      }
-    }
-  };
-
   Wave.prototype.draw = function (t) {
-    var ctx = this.ctx;
-    ctx.clearRect(0, 0, this.w, this.h);
-    var boost = energy;
-    if (this.mode === "hero") {
-      this.echoes(t, boost, "#ffffff", 3);
-      this.ribbon(t, boost);
-      this.names(t);
-    } else if (this.mode === "support") {
-      this.echoes(t, boost, "#ffffff", 4);
-      this.ribbon(t, boost);
-    } else {
-      this.ribbon(t, boost);
-    }
+    this.ctx.clearRect(0, 0, this.w, this.h);
+    if (this.mode === "hero") this.echoes(t, energy, "#9fb2ff", 3);
+    if (this.mode === "support") this.echoes(t, energy, "#ffffff", 4);
+    this.ribbon(t, energy);
   };
 
   var waves = Array.prototype.slice.call(document.querySelectorAll("canvas.soundwave")).map(function (c) { return new Wave(c); });
-
-  // Re-measure the artist names once Anton has loaded
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function () {
-      waves.forEach(function (wv) { if (wv.mode === "hero") wv.layoutText(); });
-      if (reduceMotion.matches) drawStatic();
-    });
-  }
 
   if ("IntersectionObserver" in window) {
     var waveObs = new IntersectionObserver(function (entries) {
@@ -398,22 +388,119 @@
     waves.forEach(function (wv) { wv.visible = true; });
   }
 
-  function drawStatic() {
-    waves.forEach(function (wv) { wv.draw(2.2); });
+  /* =========================================================
+     HERO NAMES COLUMN
+     Rolls upward forever. A name lights up in color as it passes
+     the "Celebrating" line, then fades out under the menu bar.
+     ========================================================= */
+  var namesCol = document.querySelector(".names-col");
+  var names = null;
+  if (namesCol) {
+    var list = namesCol.querySelector(".names-list");
+    Array.prototype.slice.call(list.children).forEach(function (li) {
+      var c = li.cloneNode(true);
+      c.setAttribute("aria-hidden", "true");
+      list.appendChild(c);
+    });
+    names = {
+      col: namesCol, list: list, items: Array.prototype.slice.call(list.children),
+      anchor: document.querySelector(".hero-title .line"), offset: 0, tops: [], heights: [], loop: 1
+    };
+    names.measure = function () {
+      this.tops = this.items.map(function (li) { return li.offsetTop; });
+      this.heights = this.items.map(function (li) { return li.offsetHeight; });
+      this.loop = this.list.scrollHeight / 2 || 1;
+    };
+    names.measure();
+    names.update = function (dt) {
+      this.offset = (this.offset + dt * (38 + energy * 260)) % this.loop;
+      var y = -this.offset;
+      this.list.style.transform = "translate3d(0," + y.toFixed(1) + "px,0)";
+      var colTop = this.col.getBoundingClientRect().top;
+      var a = this.anchor.getBoundingClientRect();
+      var target = a.top + a.height / 2;
+      var reach = Math.max(40, a.height * 0.9);
+      for (var i = 0; i < this.items.length; i++) {
+        var mid = colTop + this.tops[i] + y + this.heights[i] / 2;
+        var d = Math.abs(mid - target);
+        var pop = d < reach ? 1 - smooth(d / reach) : 0;
+        var el = this.items[i];
+        if (el._p !== pop) { el.style.setProperty("--p", pop.toFixed(3)); el._p = pop; }
+      }
+    };
   }
 
-  var rafId = null, t0 = performance.now();
+  /* =========================================================
+     STACKED 3D PANELS + SLIDING TYPE
+     Each panel sticks when its bottom reaches the viewport bottom,
+     then the next one slides over it while it tips back and dims.
+     ========================================================= */
+  var panels = Array.prototype.slice.call(document.querySelectorAll(".panel"));
+  var parallax = Array.prototype.slice.call(document.querySelectorAll("main .display, main .mega, .mission-logo"));
+  parallax.forEach(function (el, i) {
+    el.setAttribute("data-parallax", "");
+    el._speed = el.classList.contains("mission-logo") ? -0.12 : (i % 2 ? 0.1 : 0.16);
+  });
+
+  function layoutPanels() {
+    var vh = window.innerHeight;
+    panels.forEach(function (pnl, i) {
+      pnl.style.zIndex = String(i + 1);
+      pnl.style.setProperty("--stick", Math.min(0, vh - pnl.offsetHeight) + "px");
+    });
+  }
+
+  function updatePanels() {
+    var vh = window.innerHeight;
+    for (var i = 0; i < panels.length - 1; i++) {
+      var next = panels[i + 1];
+      if (next.hidden) next = panels[i + 2] || next;
+      var top = next.getBoundingClientRect().top;
+      var p = clamp01((vh - top) / vh);
+      if (panels[i]._p !== p) { panels[i].style.setProperty("--p", p.toFixed(3)); panels[i]._p = p; }
+    }
+    for (var j = 0; j < parallax.length; j++) {
+      var el = parallax[j], r = el.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > vh + 200) continue;
+      var off = (r.top + r.height / 2 - vh / 2) * el._speed;
+      el.style.translate = "0 " + off.toFixed(1) + "px";
+    }
+  }
+
+  /* ---------- Main loop ---------- */
+  function drawStatic() {
+    waves.forEach(function (wv) { wv.draw(2.2); });
+    if (names) names.update(0);
+  }
+
+  var rafId = null, t0 = performance.now(), last = t0;
   function loop(now) {
-    var t = (now - t0) / 1000;
+    var t = (now - t0) / 1000, dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
     energy *= 0.94;
     for (var i = 0; i < waves.length; i++) if (waves[i].visible) waves[i].draw(t);
+    if (names && waves[0] && waves[0].visible) names.update(dt);
+    updatePanels();
     rafId = requestAnimationFrame(loop);
   }
   function start() {
-    if (reduceMotion.matches) { if (rafId) cancelAnimationFrame(rafId); rafId = null; drawStatic(); }
-    else if (!rafId) rafId = requestAnimationFrame(loop);
+    if (reduceMotion.matches) {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+      panels.forEach(function (pnl) { pnl.style.removeProperty("--p"); });
+      drawStatic();
+    } else if (!rafId) {
+      last = performance.now();
+      rafId = requestAnimationFrame(loop);
+    }
   }
+
+  layoutPanels();
   start();
+  window.addEventListener("load", function () { layoutPanels(); if (names) names.measure(); });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { layoutPanels(); if (names) names.measure(); if (reduceMotion.matches) drawStatic(); });
+  }
   reduceMotion.addEventListener && reduceMotion.addEventListener("change", start);
   document.addEventListener("visibilitychange", function () {
     if (document.hidden && rafId) { cancelAnimationFrame(rafId); rafId = null; }
@@ -425,6 +512,8 @@
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
       waves.forEach(function (wv) { wv.resize(); });
+      layoutPanels();
+      if (names) names.measure();
       if (reduceMotion.matches) drawStatic();
     }, 120);
   });
