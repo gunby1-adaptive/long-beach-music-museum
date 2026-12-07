@@ -525,3 +525,23 @@ section { position: relative; padding: clamp(72px, 11vw, 160px) 0; }
 .space .panel-wave { position: absolute; }
 .space .mega { text-shadow: 0 6px 30px rgba(0,0,0,.55); }
 .space-credit { margin-top: 1.5em; font-size: .8rem; color: var(--muted-dark); font-style: italic; }
+
+/* ---------- Long Beach Live: concert posters ---------- */
+.live { padding-bottom: clamp(72px, 10vw, 140px); overflow: hidden;
+  background: radial-gradient(ellipse at 15% 0%, rgba(177,39,52,.35), transparent 55%), radial-gradient(ellipse at 100% 100%, rgba(26,66,216,.3), transparent 50%), var(--ink); }
+.live-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 64px; margin-bottom: clamp(36px, 5vw, 64px); }
+@media (max-width: 900px) { .live-grid { grid-template-columns: 1fr; } }
+.live-copy p { margin-bottom: 1.2em; opacity: .85; }
+.venue-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.venue-list li { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .04em; font-size: .95rem;
+  padding: .35em .8em; border: 1.5px solid rgba(255,255,255,.28); border-radius: 999px; }
+.venue-list li:nth-child(3n+1) { border-color: var(--red); }
+.venue-list li:nth-child(3n+2) { border-color: var(--blue-light); }
+.poster-row + .poster-row { margin-top: 18px; }
+.poster-row .marquee-track { gap: 18px; padding: 14px 0; }
+.poster-row .marquee-track img { height: clamp(240px, 30vw, 420px); filter: saturate(1.05); border-radius: 2px;
+  box-shadow: 0 18px 40px rgba(0,0,0,.55); transition: transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s; }
+.poster-row .marquee-track li:nth-child(odd) img { transform: rotate(-1.2deg); }
+.poster-row .marquee-track li:nth-child(even) img { transform: rotate(1deg); }
+.poster-row .marquee-track li:hover img { filter: saturate(1.05); transform: rotate(0) scale(1.06); box-shadow: 0 24px 60px rgba(0,0,0,.7); }
+.poster-row-rev .marquee-track { animation-direction: reverse; }
