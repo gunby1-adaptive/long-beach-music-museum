@@ -50,13 +50,45 @@
       </ul>
       <a class="btn btn-red nav-cta" href="#support">Support Us</a>
     </nav>
-    <!-- LBMM Radio. For now it plays the KJazz 88.1 Long Beach live stream as a demo.
-         It will switch to the museum's YouTube playlist of Long Beach artists later. -->
-    <button class="radio-btn" type="button" aria-pressed="false" title="LBMM Radio: playing KJazz 88.1 Long Beach (demo)">
-      <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-      <span class="radio-label">LBMM Radio</span>
-    </button>
-    <audio class="radio-audio" preload="none" crossorigin="anonymous" src="https://streaming.live365.com/a49833"></audio>
+    <!-- ============ LBMM RADIO + TUNER ============
+         One tap plays the last station picked. The arrow opens an old-school tuner
+         with three presets. Stations and the LBMM playlist are set in js/site.js (STATIONS). -->
+    <div class="radio" data-radio>
+      <button class="radio-btn" type="button" aria-pressed="false" data-radio-play>
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="radio-label">LBMM Radio</span>
+      </button>
+      <button class="radio-more" type="button" aria-expanded="false" aria-controls="tuner" aria-label="Choose a station">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tuner" id="tuner" role="dialog" aria-label="LBMM Radio tuner" hidden>
+        <div class="tuner-top">
+          <span class="tuner-brand">LBMM <em>Radio</em></span>
+          <span class="tuner-led" aria-hidden="true"></span>
+          <button class="tuner-close" type="button" aria-label="Close tuner">×</button>
+        </div>
+        <div class="dial" aria-hidden="true">
+          <div class="dial-scale">
+            <span style="left:6%">88</span><span style="left:24%">92</span><span style="left:42%">96</span><span style="left:60%">100</span><span style="left:78%">104</span><span style="left:93%">LB</span>
+          </div>
+          <div class="dial-needle"></div>
+        </div>
+        <div class="presets" role="radiogroup" aria-label="Stations">
+          <button type="button" role="radio" aria-checked="false" data-station="kkjz"><b>KJazz</b><small>88.1 · Jazz and blues</small></button>
+          <button type="button" role="radio" aria-checked="false" data-station="klbp"><b>KLBP</b><small>99.1 · Long Beach Public Radio</small></button>
+          <button type="button" role="radio" aria-checked="false" data-station="lbmm"><b>LBMM</b><small>Long Beach artists playlist</small></button>
+        </div>
+        <div class="tuner-bar">
+          <button class="tuner-play" type="button" aria-pressed="false" aria-label="Play">
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            <svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg>
+          </button>
+          <p class="tuner-now" aria-live="polite">Pick a station</p>
+          <a class="tuner-link" href="https://kkjz.org" target="_blank" rel="noopener">Station site ↗</a>
+        </div>
+      </div>
+    </div>
+    <audio class="radio-audio" preload="none" crossorigin="anonymous"></audio>
   </header>
 
   <main id="main">
@@ -452,6 +484,14 @@
       </div>
     </div>
   </footer>
+
+  <!-- ============ LBMM RADIO VIDEO WINDOW ============
+       YouTube's terms need the player visible, so the LBMM playlist plays in this
+       small window (privacy-enhanced youtube-nocookie.com embed). -->
+  <aside class="yt-dock" aria-label="LBMM Radio video player" hidden>
+    <div class="yt-dock-bar"><span>LBMM Radio</span><button type="button" class="yt-dock-stop" aria-label="Stop LBMM Radio">×</button></div>
+    <div class="yt-dock-frame"></div>
+  </aside>
 
   <!-- ============ REEL MODAL ============ -->
   <!-- Recommended: upload the full reel to YouTube or Vimeo (unlisted is fine) and swap the

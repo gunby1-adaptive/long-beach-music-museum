@@ -666,46 +666,158 @@
   });
 
   /* =========================================================
-     LBMM RADIO
-     Demo: KJazz 88.1 Long Beach live stream. The waves react to it.
+     LBMM RADIO + TUNER
+     Three presets. KJazz and KLBP are live audio streams the waves can
+     read. LBMM plays a YouTube playlist in a small visible window
+     (YouTube requires the player to be visible).
      ========================================================= */
-  var radioBtn = document.querySelector(".radio-btn");
+  // Paste the LBMM YouTube playlist ID here (the part after "list=" in its URL).
+  var LBMM_PLAYLIST_ID = "";
+  var STATIONS = {
+    kkjz: { name: "KJazz 88.1", short: "KJazz", needle: 6.5, site: "https://kkjz.org",
+            stream: "https://streaming.live365.com/a49833" },
+    klbp: { name: "KLBP 99.1 Long Beach Public Radio", short: "KLBP", needle: 56, site: "https://www.klbp.org",
+            stream: "https://ice5.securenetsystems.net/KLBP" },
+    lbmm: { name: "LBMM Radio: Long Beach artists", short: "LBMM", needle: 93, site: "",
+            youtube: LBMM_PLAYLIST_ID }
+  };
+
+  var radioWrap = document.querySelector("[data-radio]");
   var radio = document.querySelector(".radio-audio");
-  if (radioBtn && radio) {
-    var hookAnalyser = function () {
-      if (audioLevel.analyser) return;
+  if (radioWrap && radio) {
+    var playBtn = radioWrap.querySelector("[data-radio-play]");
+    var label = playBtn.querySelector(".radio-label");
+    var moreBtn = radioWrap.querySelector(".radio-more");
+    var tuner = document.getElementById("tuner");
+    document.body.appendChild(tuner); // keep it out of the header so it can sit fixed on screen
+    var needle = tuner.querySelector(".dial-needle");
+    var presets = Array.prototype.slice.call(tuner.querySelectorAll("[data-station]"));
+    var tPlay = tuner.querySelector(".tuner-play");
+    var nowEl = tuner.querySelector(".tuner-now");
+    var linkEl = tuner.querySelector(".tuner-link");
+    var dock = document.querySelector(".yt-dock");
+    var dockFrame = dock && dock.querySelector(".yt-dock-frame");
+
+    var current = "kkjz", playing = false;
+    try { var saved = localStorage.getItem("lbmm-station"); if (STATIONS[saved]) current = saved; } catch (err) {}
+
+    var ac = null;
+    var ensureAudio = function () {
+      if (ac) { if (ac.state === "suspended") ac.resume(); return; }
       try {
         var AC = window.AudioContext || window.webkitAudioContext;
-        var ac = new AC();
+        ac = new AC();
         var src = ac.createMediaElementSource(radio);
         var an = ac.createAnalyser();
         an.fftSize = 512; an.smoothingTimeConstant = 0.6;
         src.connect(an); an.connect(ac.destination);
-        audioLevel.analyser = an; audioLevel.data = new Uint8Array(an.frequencyBinCount); audioLevel.ctx = ac;
-      } catch (err) { /* plays without the analyser */ }
+        audioLevel.analyser = an; audioLevel.data = new Uint8Array(an.frequencyBinCount);
+      } catch (err) { ac = null; }
     };
-    var setState = function (on) {
-      radioBtn.setAttribute("aria-pressed", String(on));
-      radioBtn.querySelector(".radio-label").textContent = on ? "KJazz 88.1" : "LBMM Radio";
-      audioLevel.live = on && !!audioLevel.analyser;
+    // a short burst of radio static between stations
+    var crackle = function () {
+      if (!ac || reduceMotion.matches) return;
+      try {
+        var len = Math.floor(ac.sampleRate * 0.45), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < 0.02 ? 1 : 0.35);
+        var n = ac.createBufferSource(); n.buffer = buf;
+        var f = ac.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 2200; f.Q.value = 0.6;
+        var g = ac.createGain(); g.gain.setValueAtTime(0.0001, ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.16, ac.currentTime + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.45);
+        n.connect(f); f.connect(g); g.connect(ac.destination); n.start();
+      } catch (err) {}
     };
-    radioBtn.addEventListener("click", function () {
-      if (radio.paused) {
-        hookAnalyser();
-        if (audioLevel.ctx && audioLevel.ctx.state === "suspended") audioLevel.ctx.resume();
-        // reload the live stream so it starts at "now", not where it was paused
-        radio.src = radio.getAttribute("src");
-        radioBtn.classList.add("loading");
+
+    var render = function () {
+      var st = STATIONS[current];
+      needle.style.setProperty("--needle", st.needle + "%");
+      presets.forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-station") === current)); });
+      radioWrap.classList.toggle("on", playing);
+      playBtn.setAttribute("aria-pressed", String(playing));
+      tPlay.setAttribute("aria-pressed", String(playing));
+      tPlay.setAttribute("aria-label", playing ? "Stop" : "Play");
+      label.textContent = playing ? st.short : "LBMM Radio";
+      playBtn.setAttribute("aria-label", (playing ? "Stop " : "Play ") + st.name);
+      if (current === "lbmm" && !st.youtube) nowEl.textContent = "The LBMM playlist is coming soon.";
+      else if (current === "lbmm") nowEl.textContent = playing ? "Now playing in the video window" : "Long Beach artists, on video";
+      else nowEl.textContent = (playing ? "Now playing: " : "") + st.name;
+      linkEl.hidden = !st.site;
+      if (st.site) linkEl.href = st.site;
+      audioLevel.live = playing && !!audioLevel.analyser && !!st.stream;
+    };
+
+    var stopAll = function () {
+      radio.pause(); radio.removeAttribute("src"); radio.load();
+      if (dock) { dock.hidden = true; dockFrame.innerHTML = ""; }
+      playing = false; playBtn.classList.remove("loading");
+    };
+    var play = function () {
+      var st = STATIONS[current];
+      stopAll();
+      if (st.stream) {
+        ensureAudio();
+        radio.src = st.stream;   // fresh load so a live stream starts at "now"
+        playBtn.classList.add("loading");
         var p = radio.play();
-        setState(true);
-        if (p && p.catch) p.catch(function () { setState(false); radioBtn.classList.remove("loading"); });
-      } else {
-        radio.pause();
-        setState(false);
+        playing = true;
+        if (p && p.catch) p.catch(function () { playing = false; playBtn.classList.remove("loading"); render(); });
+      } else if (st.youtube && dock) {
+        var f = document.createElement("iframe");
+        f.src = "https://www.youtube-nocookie.com/embed/videoseries?list=" + encodeURIComponent(st.youtube) + "&autoplay=1&rel=0";
+        f.title = "LBMM Radio playlist";
+        f.allow = "autoplay; encrypted-media; picture-in-picture";
+        f.allowFullscreen = true;
+        dockFrame.appendChild(f);
+        dock.hidden = false;
+        playing = true;
       }
+      render();
+    };
+    var tune = function (id) {
+      if (id === current && playing) return;
+      // picking a preset tunes in and starts it, with a little static in between
+      current = id;
+      try { localStorage.setItem("lbmm-station", id); } catch (err) {}
+      ensureAudio(); crackle();
+      stopAll(); render();
+      setTimeout(play, 380);
+    };
+
+    playBtn.addEventListener("click", function () { if (playing) { stopAll(); render(); } else play(); });
+    tPlay.addEventListener("click", function () { if (playing) { stopAll(); render(); } else play(); });
+    presets.forEach(function (b) { b.addEventListener("click", function () { tune(b.getAttribute("data-station")); }); });
+
+    var openTuner = function (open) {
+      tuner.hidden = !open;
+      moreBtn.setAttribute("aria-expanded", String(open));
+      if (open) (tuner.querySelector('[aria-checked="true"]') || presets[0]).focus();
+    };
+    moreBtn.addEventListener("click", function (e) { e.stopPropagation(); openTuner(tuner.hidden); });
+    tuner.querySelector(".tuner-close").addEventListener("click", function () { openTuner(false); moreBtn.focus(); });
+    document.addEventListener("click", function (e) {
+      if (!tuner.hidden && !tuner.contains(e.target) && !radioWrap.contains(e.target)) openTuner(false);
     });
-    radio.addEventListener("playing", function () { radioBtn.classList.remove("loading"); });
-    radio.addEventListener("error", function () { setState(false); radioBtn.classList.remove("loading"); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !tuner.hidden) { openTuner(false); moreBtn.focus(); }
+    });
+    // arrow keys move between presets like a radio group
+    tuner.querySelector(".presets").addEventListener("keydown", function (e) {
+      var i = presets.indexOf(document.activeElement);
+      if (i < 0 || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
+      e.preventDefault();
+      var nx = presets[(i + (e.key === "ArrowRight" ? 1 : presets.length - 1)) % presets.length];
+      nx.focus(); nx.click();
+    });
+    if (dock) dock.querySelector(".yt-dock-stop").addEventListener("click", function () { stopAll(); render(); });
+
+    radio.addEventListener("playing", function () { playBtn.classList.remove("loading"); });
+    radio.addEventListener("error", function () {
+      if (!radio.getAttribute("src")) return;
+      playing = false; playBtn.classList.remove("loading");
+      render(); nowEl.textContent = STATIONS[current].short + " is not answering right now. Try another station.";
+    });
+    render();
   }
 
   function drawStatic() {
