@@ -159,7 +159,7 @@ section { position: relative; padding: clamp(72px, 11vw, 160px) 0; }
 .nav-toggle[aria-expanded="true"] i:nth-child(2) { opacity: 0; }
 .nav-toggle[aria-expanded="true"] i:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
 
-@media (max-width: 1080px) {
+@media (max-width: 1240px) {
   .nav-toggle { display: block; position: relative; z-index: 2; }
   .site-nav {
     position: fixed; inset: 0; z-index: 1; flex-direction: column; justify-content: center; gap: 36px;
@@ -378,15 +378,29 @@ section { position: relative; padding: clamp(72px, 11vw, 160px) 0; }
 .contact-card .addr { display: block; font-size: 1.2rem; font-weight: 600; margin-bottom: 14px; text-decoration-color: var(--red); text-underline-offset: 4px; }
 .contact-card .phone { font-size: 1.2rem; font-weight: 800; text-decoration: none; border-bottom: 2px solid var(--red); }
 
-/* ---------- Footer ---------- */
-.site-footer { background: var(--ink); color: var(--muted-dark); position: relative; overflow: hidden; padding-bottom: 40px; }
-.footer-wave { width: 100%; opacity: .85; }
-.footer-wave img { width: 100%; height: auto; animation: bob 6s ease-in-out infinite alternate; }
-@keyframes bob { to { transform: translateX(-2%) translateY(6px); } }
-.footer-inner { display: grid; justify-items: center; text-align: center; gap: 6px; margin-top: -4vw; position: relative; }
-.footer-logo { width: 150px; height: auto; margin-bottom: 12px; }
+/* ---------- Footer: logo and wave side by side ---------- */
+.site-footer { background: var(--ink); color: var(--muted-dark); position: relative; z-index: 0; overflow: hidden; padding: clamp(22px, 3vw, 36px) 0; border-top: 1px solid rgba(255,255,255,.08); }
+.footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 40px; }
+.footer-brand { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 32px); }
+.footer-logo { width: clamp(76px, 8vw, 110px); height: auto; flex: none; }
+.footer-wave { opacity: .9; }
+.footer-wave img { height: clamp(60px, 7vw, 100px); width: auto; max-width: none; animation: bob 6s ease-in-out infinite alternate; }
+@keyframes bob { to { transform: translateX(-3%) translateY(4px); } }
+.footer-meta { display: grid; justify-items: end; text-align: right; gap: 4px; }
+.footer-meta p { margin: 0; }
+.footer-meta .to-top { margin-top: 6px; }
+@media (max-width: 640px) {
+  .footer-inner { justify-content: flex-start; }
+  .footer-meta { justify-items: start; text-align: left; }
+}
 .small { font-size: .85rem; }
-.to-top { margin-top: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; font-size: .78rem; color: var(--white); text-decoration: none; }
+.to-top { font-weight: 800; text-transform: uppercase; letter-spacing: .14em; font-size: .78rem; color: var(--white); text-decoration: none; }
+
+/* ---------- Contact: compact so it can park on screen above the footer ---------- */
+.contact { padding: clamp(84px, 8vw, 120px) 0 clamp(36px, 4vw, 56px); }
+.contact .display { font-size: clamp(2.8rem, 6.4vw, 6rem); }
+.contact .contact-email { margin-bottom: clamp(24px, 3vw, 40px); }
+.contact-card { padding: clamp(20px, 2.4vw, 32px); }
 
 /* ---------- Reel modal ---------- */
 .reel-dialog {
@@ -419,39 +433,40 @@ section { position: relative; padding: clamp(72px, 11vw, 160px) 0; }
    Round 2: names column, logo + map panel, stacked 3D panels
    ========================================================= */
 
-/* ---------- Hero names column ---------- */
-.hero-inner { max-width: var(--maxw); }
-.hero-inner { z-index: 3; }
+/* ---------- Hero names stream ----------
+   One row of names slides out from behind the hero logo toward the right edge.
+   JS places the row on the logo and sets --p as each name nears the edge. */
+.hero-inner { max-width: var(--maxw); z-index: 3; }
 .hero-wave { z-index: 3; }
+.hero-logo { position: relative; z-index: 2; }
 @media (min-width: 900px) { .hero-title { max-width: 68%; } }
 .names-col {
-  position: absolute; z-index: 2; top: 0; bottom: 0; right: var(--gutter);
-  width: min(38vw, 540px); overflow: hidden; pointer-events: none;
-  /* fade out under the menu bar, and softly at the bottom */
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent calc(var(--header-h) - 8px), #000 calc(var(--header-h) + 90px), #000 78%, transparent 100%);
-          mask-image: linear-gradient(180deg, transparent 0, transparent calc(var(--header-h) - 8px), #000 calc(var(--header-h) + 90px), #000 78%, transparent 100%);
+  position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 2em;
+  display: flex; align-items: center; overflow: hidden; pointer-events: none;
+  font-size: clamp(1rem, 2.2vw, 2.35rem);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-in, 90px), #000 90%, transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-in, 90px), #000 90%, transparent 100%);
 }
-.names-list { will-change: transform; }
+.names-list { display: flex; gap: 1.1em; width: max-content; will-change: transform; }
 .names-list li {
   --p: 0; --c: var(--red-hot);
-  font-family: var(--font-display); text-transform: uppercase; text-align: right;
-  font-size: clamp(1.5rem, 3.4vw, 3.6rem); line-height: .92; padding: .08em 0;
-  color: color-mix(in srgb, var(--c) calc(var(--p) * 100%), transparent);
-  -webkit-text-stroke: 1.5px rgba(255, 255, 255, calc(.5 - var(--p) * .5));
-  transform: translateX(calc(var(--p) * -14px)) scale(calc(1 + var(--p) * .08));
-  transform-origin: right center;
-  text-shadow: 0 0 28px color-mix(in srgb, var(--c) calc(var(--p) * 70%), transparent);
-  text-wrap: balance;
+  flex: none; white-space: nowrap;
+  font-family: var(--font-display); text-transform: uppercase; line-height: 1;
+  color: color-mix(in srgb, var(--c) calc(var(--p) * 100%), rgba(255, 255, 255, .2));
+  text-shadow: 0 0 22px color-mix(in srgb, var(--c) calc(var(--p) * 60%), transparent);
 }
 .names-list li:nth-child(3n+2) { --c: var(--blue-light); }
 .names-list li:nth-child(3n+3) { --c: var(--gold); }
-@media (max-width: 899px) {
-  .names-col { width: 52vw; opacity: .9; }
-  .names-list li { font-size: clamp(1.15rem, 5.4vw, 1.8rem); -webkit-text-stroke-width: 1px; }
-}
+@media (max-width: 899px) { .names-col { font-size: clamp(.75rem, 3.5vw, 1.17rem); } }
 
 /* ---------- Mission: color logo over a ghosted vintage map ---------- */
 .mission { overflow: hidden; }
+/* Dissolve the top edge into the hero instead of a hard rounded card edge */
+.js .mission.panel {
+  border-radius: 0; box-shadow: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,.55) clamp(30px, 4vw, 60px), #000 clamp(90px, 11vw, 170px));
+          mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,.55) clamp(30px, 4vw, 60px), #000 clamp(90px, 11vw, 170px));
+}
 .mission-map {
   position: absolute; inset: 0;
   /* 1936 "Handy Guide Map" published by the City of Long Beach, cropped to the map panel */
@@ -493,8 +508,9 @@ section { position: relative; padding: clamp(72px, 11vw, 160px) 0; }
   border-radius: clamp(18px, 3vw, 36px) clamp(18px, 3vw, 36px) 0 0;
   box-shadow: 0 -24px 60px rgba(0, 0, 0, .45);
 }
-.js .site-footer.panel { position: relative; top: auto; transform: none; }
-.js .site-footer.panel::after { display: none; }
+/* Contact parks at the top and stays there; the footer comes up below it, never over it */
+.js .contact.panel { transform: none; }
+.js .contact.panel::after { display: none; }
 
 /* Type slides at its own speed (set by JS through the translate property) */
 .js [data-parallax] { will-change: translate; }
@@ -547,3 +563,46 @@ section { position: relative; padding: clamp(72px, 11vw, 160px) 0; }
 .poster-row-rev .marquee-track { animation-direction: reverse; }
 .poster-credit { margin-top: clamp(28px, 4vw, 48px); max-width: 980px; font-size: .82rem; line-height: 1.55; opacity: .6; }
 .poster-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- LBMM Radio button ---------- */
+.radio-btn {
+  display: inline-flex; align-items: center; gap: .6em; min-height: 40px; padding: .5em 1.1em;
+  border: 2px solid rgba(255,255,255,.7); border-radius: 999px; background: rgba(10,10,10,.25);
+  font-weight: 800; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap;
+  transition: background .25s, border-color .25s, color .25s;
+}
+.radio-btn:hover { background: var(--white); color: var(--ink); border-color: var(--white); }
+.radio-btn[aria-pressed="true"] { background: var(--blue); border-color: var(--blue-light); color: var(--white); }
+.radio-btn.loading .eq i { animation-duration: 1.6s; opacity: .5; }
+.eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.eq i { display: block; width: 3px; height: 30%; background: currentColor; border-radius: 1px; }
+.radio-btn[aria-pressed="true"] .eq i { animation: eq .9s ease-in-out infinite alternate; }
+.eq i:nth-child(2) { animation-delay: -.3s !important; }
+.eq i:nth-child(3) { animation-delay: -.6s !important; }
+.eq i:nth-child(4) { animation-delay: -.15s !important; }
+@keyframes eq { 0% { height: 20%; } 50% { height: 100%; } 100% { height: 45%; } }
+.site-header { justify-content: flex-start; }
+.site-nav { margin-left: auto; }
+.radio-btn { margin-left: 14px; position: relative; z-index: 2; }
+@media (max-width: 1240px) {
+  .radio-btn { margin-left: auto; margin-right: 4px; order: 2; }
+  .nav-toggle { order: 3; }
+}
+@media (max-width: 420px) { .radio-btn { padding: .45em .8em; font-size: .68rem; } }
+
+/* ---------- Poster rows: JS drives the motion so they can be dragged ---------- */
+.poster-row { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.poster-row.dragging { cursor: grabbing; }
+.js .poster-row .marquee-track { animation: none; }
+.poster-row img { -webkit-user-drag: none; -webkit-touch-callout: none; pointer-events: none; }
+.poster-zoom {
+  position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; pointer-events: none;
+  background: rgba(5,5,10,0); transition: background .25s;
+}
+.poster-zoom.on { background: rgba(5,5,10,.72); }
+.poster-zoom img {
+  max-width: 94vw; max-height: 88vh; width: auto; height: auto; border-radius: 3px;
+  box-shadow: 0 40px 120px rgba(0,0,0,.8);
+  transform: scale(.55); opacity: 0; transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .2s;
+}
+.poster-zoom.on img { transform: none; opacity: 1; }

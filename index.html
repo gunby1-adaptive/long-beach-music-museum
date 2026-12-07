@@ -50,6 +50,13 @@
       </ul>
       <a class="btn btn-red nav-cta" href="#support">Support Us</a>
     </nav>
+    <!-- LBMM Radio. For now it plays the KJazz 88.1 Long Beach live stream as a demo.
+         It will switch to the museum's YouTube playlist of Long Beach artists later. -->
+    <button class="radio-btn" type="button" aria-pressed="false" title="LBMM Radio: playing KJazz 88.1 Long Beach (demo)">
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="radio-label">LBMM Radio</span>
+    </button>
+    <audio class="radio-audio" preload="none" crossorigin="anonymous" src="https://streaming.live365.com/a49833"></audio>
   </header>
 
   <main id="main">
@@ -80,8 +87,8 @@
         </div>
       </div>
 
-      <!-- Names column: scrolls upward, each name lights up as it passes "Celebrating",
-           then fades out under the menu bar. Edit the list here; JS duplicates it for the loop. -->
+      <!-- Names stream: slides out from behind the logo toward the right edge and fills
+           with color as it nears the edge. Edit the list here; JS duplicates it for the loop. -->
       <div class="names-col" aria-label="Musicians from Long Beach">
         <ul class="names-list">
           <li>WAR</li>
@@ -410,7 +417,7 @@
     <section class="contact section-dark panel" id="contact" aria-labelledby="contact-title">
       <div class="wrap">
         <p class="eyebrow reveal">Contact</p>
-        <h2 id="contact-title" class="display reveal">Say hello.</h2>
+        <h2 id="contact-title" class="display reveal" data-no-parallax>Say hello.</h2>
         <a class="contact-email reveal" href="mailto:info@longbeachmusicmuseum.org">info@<wbr>longbeachmusicmuseum.org</a>
         <div class="contact-grid">
           <div class="contact-card reveal">
@@ -429,15 +436,19 @@
   </main>
 
   <!-- ============ FOOTER ============ -->
-  <footer class="site-footer panel">
-    <div class="footer-wave" aria-hidden="true">
-      <img src="assets/logo/blue-wave.svg" alt="" width="1872" height="685">
-    </div>
+  <footer class="site-footer">
     <div class="wrap footer-inner">
-      <img class="footer-logo" src="assets/logo/lbmm-logo-wht.png" alt="Long Beach Music Museum" width="900" height="768" loading="lazy">
-      <p>Incubated by the Long Beach Blues Society.</p>
-      <p class="small">© <span data-year>2026</span> Long Beach Music Museum</p>
-      <a class="to-top" href="#top">Back to top ↑</a>
+      <div class="footer-brand">
+        <img class="footer-logo" src="assets/logo/lbmm-logo-wht.png" alt="Long Beach Music Museum" width="900" height="768" loading="lazy">
+        <div class="footer-wave" aria-hidden="true">
+          <img src="assets/logo/blue-wave.svg" alt="" width="1872" height="685">
+        </div>
+      </div>
+      <div class="footer-meta">
+        <p>Incubated by the Long Beach Blues Society.</p>
+        <p class="small">© <span data-year>2026</span> Long Beach Music Museum</p>
+        <a class="to-top" href="#top">Back to top ↑</a>
+      </div>
     </div>
   </footer>
 

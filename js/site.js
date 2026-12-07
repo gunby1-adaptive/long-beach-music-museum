@@ -182,6 +182,7 @@
   /* ---------- Photo marquee: duplicate for a seamless loop ---------- */
   document.querySelectorAll(".marquee").forEach(function (m) {
     var track = m.querySelector(".marquee-track");
+    var isPoster = m.classList.contains("poster-row");
     Array.prototype.slice.call(track.children).forEach(function (li) {
       var clone = li.cloneNode(true);
       clone.setAttribute("aria-hidden", "true");
@@ -189,6 +190,7 @@
       if (img) img.alt = "";
       track.appendChild(clone);
     });
+    if (isPoster) return;
     var speed = +m.getAttribute("data-speed") || 40; // px per second
     var setDur = function () { track.style.setProperty("--dur", (track.scrollWidth / 2 / speed) + "s"); };
     setDur();
@@ -230,11 +232,41 @@
     support: { cy: 0.55, amp: 0.22, width: 0.05,  cycles: 4,   twists: 2,   speed: 0.7, env: "flat" }
   };
 
+  // Every wave enters and exits as a flat line, then swells into sound in the middle.
   function envelope(kind, u) {
-    if (kind === "rise") return 0.06 + 0.94 * smooth(Math.min(1, u * 1.35));
-    if (kind === "bell") return Math.pow(Math.sin(Math.PI * u), 1.4);
-    return 0.6 + 0.4 * Math.sin(Math.PI * u);
+    var inn = kind === "rise" ? 0.34 : 0.3, out = kind === "rise" ? 0.26 : 0.3;
+    var a = smooth(clamp01((u - 0.04) / inn));
+    var b = smooth(clamp01((0.96 - u) / out));
+    var e = a * b;
+    return kind === "flat" ? Math.sqrt(e) : e;
   }
+
+  /* ---------- Sound level ----------
+     With LBMM Radio playing, the waves follow the real audio through an analyser.
+     Otherwise a simulated beat drives them so they always feel like sound. */
+  var audioLevel = { level: 0, bands: [0, 0, 0, 0], analyser: null, data: null, live: false };
+  audioLevel.update = function (t) {
+    var b = this.bands;
+    if (this.live && this.analyser) {
+      this.analyser.getByteFrequencyData(this.data);
+      var n = this.data.length, edges = [0, 0.04, 0.12, 0.3, 0.6], sum = 0;
+      for (var k = 0; k < 4; k++) {
+        var s = 0, i0 = Math.floor(edges[k] * n), i1 = Math.max(i0 + 1, Math.floor(edges[k + 1] * n));
+        for (var i = i0; i < i1; i++) s += this.data[i];
+        var v = s / ((i1 - i0) * 255);
+        b[k] += (Math.min(1, v * 1.5) - b[k]) * 0.35;
+        sum += b[k];
+      }
+      this.level = sum / 4;
+    } else {
+      var beat = Math.exp(-((t % 0.5) / 0.11));            // kick at 120 bpm
+      var off = Math.exp(-(((t + 0.25) % 0.5) / 0.08)) * 0.5; // offbeat hat
+      var drift = 0.5 + 0.5 * Math.sin(t * 0.37) * Math.sin(t * 0.91 + 1);
+      var tgt = [0.35 + 0.55 * beat, 0.3 + 0.35 * drift + 0.2 * beat, 0.25 + 0.45 * off + 0.2 * drift, 0.2 + 0.5 * off];
+      for (var m = 0; m < 4; m++) b[m] += (tgt[m] - b[m]) * 0.3;
+      this.level = (b[0] + b[1] + b[2] + b[3]) / 4;
+    }
+  };
 
   function Wave(canvas) {
     this.c = canvas;
@@ -279,11 +311,10 @@
     for (var i = 0; i <= n; i++) {
       var x = (i / n) * w, u = x / w;
       var env = envelope(p.env, u);
-      var pulse = 0.78 + 0.22 * Math.sin(t * 2.1 + u * 7 + this.seed) * Math.sin(t * 0.7 + u * 3);
-      var cy = h * p.cy + amp * env * pulse * Math.sin(k * x - ph);
+      var cy = h * p.cy + amp * env * this.sound(x, u, k, ph, t);
       var theta = tw * x - t * p.speed * 0.8;
       var cs = Math.cos(theta);
-      var hw = half * (0.35 + 0.65 * env) * cs;
+      var hw = half * (0.06 + 0.94 * env) * cs;
       xs.push(x); tops.push(cy - hw); bots.push(cy + hw);
       faces.push(cs >= 0); glints.push(Math.pow(Math.abs(Math.sin(theta)), 3));
     }
@@ -332,6 +363,17 @@
     }
   };
 
+  // Displacement at x: a carrier wave whose height follows the bass, with mids and
+  // highs riding on top as faster ripples, like a live audio trace.
+  Wave.prototype.sound = function (x, u, k, ph, t) {
+    var b = audioLevel.bands, s = this.seed;
+    var y = (0.45 + 0.75 * b[0]) * Math.sin(k * x - ph);
+    y += 0.32 * b[1] * Math.sin(k * 2.3 * x - ph * 1.7 + s);
+    y += 0.22 * b[2] * Math.sin(k * 4.7 * x + t * 5.3 + s * 2);
+    y += 0.14 * b[3] * Math.sin(k * 9.1 * x - t * 9.7 + s * 3);
+    return y * 0.8;
+  };
+
   function quad(ctx, x0, a0, b0, x1, a1, b1) {
     ctx.beginPath();
     ctx.moveTo(x0, a0);
@@ -356,7 +398,7 @@
       ctx.beginPath();
       for (var x = 0; x <= w; x += 6) {
         var u = x / w, env = envelope(p.env, u);
-        var y = h * p.cy + amp * env * (1 - j * 0.18) * Math.sin(k * x - (t - j * 0.12) * p.speed - this.seed);
+        var y = h * p.cy + amp * env * (1 - j * 0.18) * this.sound(x, u, k, (t - j * 0.12) * p.speed + this.seed, t - j * 0.12);
         x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
       }
       ctx.strokeStyle = color;
@@ -389,9 +431,9 @@
   }
 
   /* =========================================================
-     HERO NAMES COLUMN
-     Rolls upward forever. A name lights up in color as it passes
-     the "Celebrating" line, then fades out under the menu bar.
+     HERO NAMES STREAM
+     One row of names slides out from behind the hero logo and
+     drifts toward the right edge, filling with color as it nears it.
      ========================================================= */
   var namesCol = document.querySelector(".names-col");
   var names = null;
@@ -404,28 +446,36 @@
     });
     names = {
       col: namesCol, list: list, items: Array.prototype.slice.call(list.children),
-      anchor: document.querySelector(".hero-title .line"), offset: 0, tops: [], heights: [], loop: 1
+      logo: document.querySelector(".hero-logo"), hero: document.querySelector(".hero"),
+      offset: 0, lefts: [], widths: [], loop: 1, w: 1
     };
     names.measure = function () {
-      this.tops = this.items.map(function (li) { return li.offsetTop; });
-      this.heights = this.items.map(function (li) { return li.offsetHeight; });
-      this.loop = this.list.scrollHeight / 2 || 1;
+      // sit the row on the logo's middle, starting behind it
+      var hr = this.hero.getBoundingClientRect(), lr = this.logo.getBoundingClientRect();
+      var start = lr.left - hr.left + lr.width * 0.42;
+      this.col.style.left = start + "px";
+      this.col.style.top = (lr.top - hr.top + lr.height / 2 - this.col.offsetHeight / 2) + "px";
+      this.col.style.setProperty("--fade-in", Math.max(30, lr.width * 0.5) + "px");
+      this.w = this.col.offsetWidth || 1;
+      this.lefts = this.items.map(function (li) { return li.offsetLeft; });
+      this.widths = this.items.map(function (li) { return li.offsetWidth; });
+      this.loop = this.list.scrollWidth / 2 || 1;
     };
     names.measure();
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(function () { names.measure(); }).observe(document.querySelector(".hero-inner"));
+    }
     names.update = function (dt) {
-      this.offset = (this.offset + dt * (38 + energy * 260)) % this.loop;
-      var y = -this.offset;
-      this.list.style.transform = "translate3d(0," + y.toFixed(1) + "px,0)";
-      var colTop = this.col.getBoundingClientRect().top;
-      var a = this.anchor.getBoundingClientRect();
-      var target = a.top + a.height / 2;
-      var reach = Math.max(40, a.height * 0.9);
+      this.offset = (this.offset + dt * (24 + energy * 140)) % this.loop;
+      var x = this.offset - this.loop;   // moves left to right
+      this.list.style.transform = "translate3d(" + x.toFixed(1) + "px,0,0)";
+      var w = this.w;
       for (var i = 0; i < this.items.length; i++) {
-        var mid = colTop + this.tops[i] + y + this.heights[i] / 2;
-        var d = Math.abs(mid - target);
-        var pop = d < reach ? 1 - smooth(d / reach) : 0;
+        var mid = (this.lefts[i] + x + this.widths[i] / 2) / w;  // 0 at the logo, 1 at the edge
+        var pop = smooth(clamp01((mid - 0.6) / 0.3));
         var el = this.items[i];
-        if (el._p !== pop) { el.style.setProperty("--p", pop.toFixed(3)); el._p = pop; }
+        var q = Math.round(pop * 100) / 100;
+        if (el._p !== q) { el.style.setProperty("--p", q); el._p = q; }
       }
     };
   }
@@ -436,22 +486,44 @@
      then the next one slides over it while it tips back and dims.
      ========================================================= */
   var panels = Array.prototype.slice.call(document.querySelectorAll(".panel"));
-  var parallax = Array.prototype.slice.call(document.querySelectorAll("main .display, main .mega, .mission-logo"));
+  var parallax = Array.prototype.slice.call(document.querySelectorAll("main .display, main .mega, .mission-logo"))
+    .filter(function (el) { return !el.hasAttribute("data-no-parallax"); });
   parallax.forEach(function (el, i) {
     el.setAttribute("data-parallax", "");
     el._speed = el.classList.contains("mission-logo") ? -0.12 : (i % 2 ? 0.1 : 0.16);
   });
 
+  // Phones hide part of the viewport behind browser toolbars, so panels stick against
+  // the smallest visible height (100svh). That way the bottom of every panel is seen
+  // before the next one slides over it.
+  var svhProbe = document.createElement("div");
+  svhProbe.style.cssText = "position:fixed;left:0;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none";
+  document.body.appendChild(svhProbe);
+  function visibleHeight() { return Math.min(window.innerHeight, svhProbe.offsetHeight || window.innerHeight); }
+
+  var contactPanel = document.getElementById("contact");
+  var footerEl = document.querySelector(".site-footer");
   function layoutPanels() {
-    var vh = window.innerHeight;
+    var vh = visibleHeight();
+    // Contact parks at the top: it is tall enough that it fills the screen above the footer
+    if (contactPanel && footerEl) {
+      contactPanel.style.minHeight = "";
+      var need = vh - footerEl.offsetHeight;
+      if (contactPanel.offsetHeight < need) contactPanel.style.minHeight = need + "px";
+    }
     panels.forEach(function (pnl, i) {
       pnl.style.zIndex = String(i + 1);
       pnl.style.setProperty("--stick", Math.min(0, vh - pnl.offsetHeight) + "px");
     });
   }
+  if ("ResizeObserver" in window) {
+    var roTimer;
+    var ro = new ResizeObserver(function () { clearTimeout(roTimer); roTimer = setTimeout(layoutPanels, 60); });
+    panels.forEach(function (pnl) { ro.observe(pnl); });
+  }
 
   function updatePanels() {
-    var vh = window.innerHeight;
+    var vh = visibleHeight();
     for (var i = 0; i < panels.length - 1; i++) {
       var next = panels[i + 1];
       if (next.hidden) next = panels[i + 2] || next;
@@ -468,6 +540,140 @@
   }
 
   /* ---------- Main loop ---------- */
+  /* =========================================================
+     POSTER ROWS
+     Keep rolling on their own. Drag either way to scrub them;
+     let go and they glide back to their own pace. Press and hold
+     a poster to see it big.
+     ========================================================= */
+  var posterRows = [];
+  var zoom = document.createElement("div");
+  zoom.className = "poster-zoom";
+  zoom.setAttribute("aria-hidden", "true");
+  zoom.appendChild(document.createElement("img"));
+  document.body.appendChild(zoom);
+  var zoomTimer = null;
+  function showZoom(img) {
+    var z = zoom.firstChild, r = img.getBoundingClientRect();
+    z.src = img.currentSrc || img.src;
+    // 180% of the poster, or as big as the screen allows on phones
+    var maxW = window.innerWidth * 0.94, maxH = window.innerHeight * 0.88;
+    var s = Math.min(1.8, maxW / r.width, maxH / r.height);
+    if (window.innerWidth < 760) s = Math.min(maxW / r.width, maxH / r.height);
+    z.style.width = Math.round(r.width * s) + "px";
+    zoom.classList.add("on");
+  }
+  function hideZoom() { clearTimeout(zoomTimer); zoomTimer = null; zoom.classList.remove("on"); }
+
+  document.querySelectorAll(".poster-row").forEach(function (row) {
+    var track = row.querySelector(".marquee-track");
+    var dir = row.classList.contains("poster-row-rev") ? 1 : -1;
+    var base = (+row.getAttribute("data-speed") || 30) * dir;
+    var st = { x: 0, v: base, loop: 1, drag: false, lastX: 0, lastT: 0, startX: 0, startY: 0, moved: false, id: null };
+    var measure = function () { st.loop = track.scrollWidth / 2 || 1; };
+    measure();
+    window.addEventListener("load", measure);
+    window.addEventListener("resize", measure);
+    var wrap = function () { st.x = ((st.x % st.loop) - st.loop) % st.loop; };
+    var apply = function () { wrap(); track.style.transform = "translate3d(" + st.x.toFixed(1) + "px,0,0)"; };
+    st.x = dir > 0 ? -st.loop : 0;
+    apply();
+
+    row.addEventListener("pointerdown", function (e) {
+      if (e.button > 0) return;
+      st.drag = true; st.moved = false; st.id = e.pointerId;
+      st.startX = st.lastX = e.clientX; st.startY = e.clientY; st.lastT = performance.now();
+      st.v = 0;
+      var hit = document.elementsFromPoint(e.clientX, e.clientY).find(function (el) { return el.tagName === "LI" && track.contains(el); });
+      var img = hit && hit.querySelector("img");
+      if (img) zoomTimer = setTimeout(function () { if (!st.moved) showZoom(img); }, 170);
+    });
+    row.addEventListener("pointermove", function (e) {
+      if (!st.drag || e.pointerId !== st.id) return;
+      var dx = e.clientX - st.lastX, now = performance.now();
+      if (!st.moved) {
+        if (Math.abs(e.clientX - st.startX) > 6 && Math.abs(e.clientX - st.startX) > Math.abs(e.clientY - st.startY)) {
+          st.moved = true; hideZoom(); row.classList.add("dragging");
+          try { row.setPointerCapture(e.pointerId); } catch (err) {}
+        } else if (Math.abs(e.clientY - st.startY) > 10) {
+          // vertical swipe: let the page scroll
+          st.drag = false; hideZoom(); st.v = base; return;
+        } else return;
+      }
+      st.x += dx;
+      var dtm = Math.max(1, now - st.lastT);
+      st.v = st.v * 0.6 + (dx / Math.max(12, dtm) * 1000) * 0.4;
+      st.v = Math.max(-2400, Math.min(2400, st.v));
+      st.lastX = e.clientX; st.lastT = now;
+      apply();
+      e.preventDefault();
+    });
+    var end = function (e) {
+      if (!st.drag && !zoom.classList.contains("on")) return;
+      if (st.drag && !st.moved) st.v = base;
+      st.drag = false; row.classList.remove("dragging"); hideZoom();
+    };
+    row.addEventListener("pointerup", end);
+    row.addEventListener("pointercancel", end);
+    row.addEventListener("lostpointercapture", end);
+    window.addEventListener("pointerup", end);
+    row.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+    posterRows.push({
+      step: function (dt) {
+        if (st.drag) return;
+        var target = reduceMotion.matches ? 0 : base;
+        // glide from fling speed back to its own pace and direction
+        st.v += (target - st.v) * Math.min(1, dt * 1.6);
+        st.x += st.v * dt;
+        apply();
+      }
+    });
+  });
+
+  /* =========================================================
+     LBMM RADIO
+     Demo: KJazz 88.1 Long Beach live stream. The waves react to it.
+     ========================================================= */
+  var radioBtn = document.querySelector(".radio-btn");
+  var radio = document.querySelector(".radio-audio");
+  if (radioBtn && radio) {
+    var hookAnalyser = function () {
+      if (audioLevel.analyser) return;
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        var ac = new AC();
+        var src = ac.createMediaElementSource(radio);
+        var an = ac.createAnalyser();
+        an.fftSize = 512; an.smoothingTimeConstant = 0.6;
+        src.connect(an); an.connect(ac.destination);
+        audioLevel.analyser = an; audioLevel.data = new Uint8Array(an.frequencyBinCount); audioLevel.ctx = ac;
+      } catch (err) { /* plays without the analyser */ }
+    };
+    var setState = function (on) {
+      radioBtn.setAttribute("aria-pressed", String(on));
+      radioBtn.querySelector(".radio-label").textContent = on ? "KJazz 88.1" : "LBMM Radio";
+      audioLevel.live = on && !!audioLevel.analyser;
+    };
+    radioBtn.addEventListener("click", function () {
+      if (radio.paused) {
+        hookAnalyser();
+        if (audioLevel.ctx && audioLevel.ctx.state === "suspended") audioLevel.ctx.resume();
+        // reload the live stream so it starts at "now", not where it was paused
+        radio.src = radio.getAttribute("src");
+        radioBtn.classList.add("loading");
+        var p = radio.play();
+        setState(true);
+        if (p && p.catch) p.catch(function () { setState(false); radioBtn.classList.remove("loading"); });
+      } else {
+        radio.pause();
+        setState(false);
+      }
+    });
+    radio.addEventListener("playing", function () { radioBtn.classList.remove("loading"); });
+    radio.addEventListener("error", function () { setState(false); radioBtn.classList.remove("loading"); });
+  }
+
   function drawStatic() {
     waves.forEach(function (wv) { wv.draw(2.2); });
     if (names) names.update(0);
@@ -478,6 +684,8 @@
     var t = (now - t0) / 1000, dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     energy *= 0.94;
+    audioLevel.update(t);
+    posterRows.forEach(function (r) { r.step(dt); });
     for (var i = 0; i < waves.length; i++) if (waves[i].visible) waves[i].draw(t);
     if (names && waves[0] && waves[0].visible) names.update(dt);
     updatePanels();
@@ -498,6 +706,7 @@
   layoutPanels();
   start();
   window.addEventListener("load", function () { layoutPanels(); if (names) names.measure(); });
+  if (names && names.logo && !names.logo.complete) names.logo.addEventListener("load", function () { names.measure(); });
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () { layoutPanels(); if (names) names.measure(); if (reduceMotion.matches) drawStatic(); });
   }
