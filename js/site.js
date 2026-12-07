@@ -244,7 +244,7 @@
   /* ---------- Sound level ----------
      With LBMM Radio playing, the waves follow the real audio through an analyser.
      Otherwise a simulated beat drives them so they always feel like sound. */
-  var audioLevel = { level: 0, bands: [0, 0, 0, 0], analyser: null, data: null, live: false };
+  var audioLevel = { level: 0, smooth: 0.4, bands: [0, 0, 0, 0], analyser: null, data: null, live: false };
   audioLevel.update = function (t) {
     var b = this.bands;
     if (this.live && this.analyser) {
@@ -266,6 +266,9 @@
       for (var m = 0; m < 4; m++) b[m] += (tgt[m] - b[m]) * 0.3;
       this.level = (b[0] + b[1] + b[2] + b[3]) / 4;
     }
+    // follow the bass and overall level gently so the wave swells, not jitters
+    var target = 0.6 * b[0] + 0.4 * this.level;
+    this.smooth += (target - this.smooth) * (this.live ? 0.12 : 0.06);
   };
 
   function Wave(canvas) {
@@ -363,15 +366,11 @@
     }
   };
 
-  // Displacement at x: a carrier wave whose height follows the bass, with mids and
-  // highs riding on top as faster ripples, like a live audio trace.
+  // Displacement at x: one smooth carrier wave. Its height breathes with the music
+  // (the real bass when the radio plays, a soft beat otherwise), never jagged.
   Wave.prototype.sound = function (x, u, k, ph, t) {
-    var b = audioLevel.bands, s = this.seed;
-    var y = (0.45 + 0.75 * b[0]) * Math.sin(k * x - ph);
-    y += 0.32 * b[1] * Math.sin(k * 2.3 * x - ph * 1.7 + s);
-    y += 0.22 * b[2] * Math.sin(k * 4.7 * x + t * 5.3 + s * 2);
-    y += 0.14 * b[3] * Math.sin(k * 9.1 * x - t * 9.7 + s * 3);
-    return y * 0.8;
+    var pulse = 0.82 + 0.18 * Math.sin(t * 2.1 + u * 7 + this.seed) * Math.sin(t * 0.7 + u * 3);
+    return (0.62 + 0.55 * audioLevel.smooth) * pulse * Math.sin(k * x - ph);
   };
 
   function quad(ctx, x0, a0, b0, x1, a1, b1) {
@@ -439,6 +438,23 @@
   var names = null;
   if (namesCol) {
     var list = namesCol.querySelector(".names-list");
+    // two-word-or-longer names go on two balanced lines
+    Array.prototype.slice.call(list.children).forEach(function (li) {
+      var words = li.textContent.trim().split(/\s+/);
+      if (words.length < 2) return;
+      var best = 1, bestLen = Infinity;
+      for (var s = 1; s < words.length; s++) {
+        var len = Math.max(words.slice(0, s).join(" ").length, words.slice(s).join(" ").length);
+        if (len < bestLen) { bestLen = len; best = s; }
+      }
+      li.setAttribute("aria-label", words.join(" "));
+      li.innerHTML = "";
+      [words.slice(0, best).join(" "), words.slice(best).join(" ")].forEach(function (txt) {
+        var sp = document.createElement("span");
+        sp.className = "nl"; sp.setAttribute("aria-hidden", "true"); sp.textContent = txt;
+        li.appendChild(sp);
+      });
+    });
     Array.prototype.slice.call(list.children).forEach(function (li) {
       var c = li.cloneNode(true);
       c.setAttribute("aria-hidden", "true");
@@ -450,12 +466,20 @@
       offset: 0, lefts: [], widths: [], loop: 1, w: 1
     };
     names.measure = function () {
-      // sit the row on the logo's middle, starting behind it
       var hr = this.hero.getBoundingClientRect(), lr = this.logo.getBoundingClientRect();
-      var start = lr.left - hr.left + lr.width * 0.42;
-      this.col.style.left = start + "px";
-      this.col.style.top = (lr.top - hr.top + lr.height / 2 - this.col.offsetHeight / 2) + "px";
-      this.col.style.setProperty("--fade-in", Math.max(30, lr.width * 0.5) + "px");
+      if (window.innerWidth < 900) {
+        // phones: full-width row just under the menu bar
+        var hh = header ? header.offsetHeight : 68;
+        this.col.style.left = "0px";
+        this.col.style.top = (hh + 6) + "px";
+        this.col.style.setProperty("--fade-in", "24px");
+      } else {
+        // desktop: on the logo's middle line, starting a clear gap after the logo
+        this.col.style.left = (lr.right - hr.left + Math.max(24, lr.width * 0.22)) + "px";
+        this.col.style.top = (lr.top - hr.top + lr.height / 2 - this.col.offsetHeight / 2) + "px";
+        this.col.style.setProperty("--fade-in", "60px");
+      }
+      this.colLeft = this.col.getBoundingClientRect().left;
       this.w = this.col.offsetWidth || 1;
       this.lefts = this.items.map(function (li) { return li.offsetLeft; });
       this.widths = this.items.map(function (li) { return li.offsetWidth; });
@@ -469,10 +493,11 @@
       this.offset = (this.offset + dt * (24 + energy * 140)) % this.loop;
       var x = this.offset - this.loop;   // moves left to right
       this.list.style.transform = "translate3d(" + x.toFixed(1) + "px,0,0)";
-      var w = this.w;
+      var vw = window.innerWidth, reach = vw * (vw < 900 ? 0.3 : 0.2);
       for (var i = 0; i < this.items.length; i++) {
-        var mid = (this.lefts[i] + x + this.widths[i] / 2) / w;  // 0 at the logo, 1 at the edge
-        var pop = smooth(clamp01((mid - 0.6) / 0.3));
+        // full color at the middle of the screen, ghosted toward either side
+        var cx = this.colLeft + this.lefts[i] + x + this.widths[i] / 2;
+        var pop = 1 - smooth(clamp01(Math.abs(cx - vw / 2) / reach));
         var el = this.items[i];
         var q = Math.round(pop * 100) / 100;
         if (el._p !== q) { el.style.setProperty("--p", q); el._p = q; }
@@ -490,6 +515,8 @@
     .filter(function (el) { return !el.hasAttribute("data-no-parallax"); });
   parallax.forEach(function (el, i) {
     el.setAttribute("data-parallax", "");
+    var sib = el.nextElementSibling;
+    if (sib && sib.classList.contains("subhead")) { el._sub = sib; sib.setAttribute("data-parallax", ""); }
     el._speed = el.classList.contains("mission-logo") ? -0.12 : (i % 2 ? 0.1 : 0.16);
   });
 
@@ -522,8 +549,14 @@
     panels.forEach(function (pnl) { ro.observe(pnl); });
   }
 
+  var missionPanel = document.getElementById("mission");
   function updatePanels() {
     var vh = visibleHeight();
+    if (missionPanel) {
+      var mt = missionPanel.getBoundingClientRect().top;
+      var fade = Math.round(clamp01(mt / (vh * 0.6)) * Math.min(160, vh * 0.18));
+      if (missionPanel._f !== fade) { missionPanel.style.setProperty("--fade", fade + "px"); missionPanel._f = fade; }
+    }
     for (var i = 0; i < panels.length - 1; i++) {
       var next = panels[i + 1];
       if (next.hidden) next = panels[i + 2] || next;
@@ -536,6 +569,7 @@
       if (r.bottom < -200 || r.top > vh + 200) continue;
       var off = (r.top + r.height / 2 - vh / 2) * el._speed;
       el.style.translate = "0 " + off.toFixed(1) + "px";
+      if (el._sub) el._sub.style.translate = el.style.translate;
     }
   }
 

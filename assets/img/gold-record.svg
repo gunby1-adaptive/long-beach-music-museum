@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <!-- Placeholder gold record for the Legacy Artists cards -->
+  <defs>
+    <radialGradient id="disc" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#8a6416"/>
+      <stop offset=".34" stop-color="#b8892a"/>
+      <stop offset=".6" stop-color="#e7b53c"/>
+      <stop offset=".82" stop-color="#c99a2e"/>
+      <stop offset="1" stop-color="#7d5a12"/>
+    </radialGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".42" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#fff8dc" stop-opacity=".75"/>
+      <stop offset=".58" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sheen2" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".46" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#fff3c4" stop-opacity=".4"/>
+      <stop offset=".54" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="label" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#d8303f"/>
+      <stop offset="1" stop-color="#8e1c27"/>
+    </radialGradient>
+  </defs>
+  <circle cx="200" cy="200" r="196" fill="url(#disc)"/>
+  <g fill="none" stroke="#5c420c" stroke-opacity=".28" stroke-width="1">
+    <circle cx="200" cy="200" r="186"/><circle cx="200" cy="200" r="178"/>
+    <circle cx="200" cy="200" r="170"/><circle cx="200" cy="200" r="162"/>
+    <circle cx="200" cy="200" r="154"/><circle cx="200" cy="200" r="146"/>
+    <circle cx="200" cy="200" r="138"/><circle cx="200" cy="200" r="130"/>
+    <circle cx="200" cy="200" r="122"/><circle cx="200" cy="200" r="114"/>
+    <circle cx="200" cy="200" r="106"/><circle cx="200" cy="200" r="98"/>
+    <circle cx="200" cy="200" r="90"/>
+  </g>
+  <circle cx="200" cy="200" r="196" fill="url(#sheen)"/>
+  <circle cx="200" cy="200" r="196" fill="url(#sheen2)"/>
+  <circle cx="200" cy="200" r="196" fill="none" stroke="#f6d77a" stroke-opacity=".7" stroke-width="2"/>
+  <circle cx="200" cy="200" r="72" fill="url(#label)"/>
+  <circle cx="200" cy="200" r="60" fill="none" stroke="#5b7cff" stroke-width="3"/>
+  <circle cx="200" cy="200" r="72" fill="none" stroke="#e7b53c" stroke-opacity=".8" stroke-width="2"/>
+  <circle cx="200" cy="200" r="8" fill="#0a0a0a"/>
+</svg>

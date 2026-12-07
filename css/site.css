@@ -441,31 +441,39 @@ section { position: relative; padding: clamp(72px, 11vw, 160px) 0; }
 .hero-logo { position: relative; z-index: 2; }
 @media (min-width: 900px) { .hero-title { max-width: 68%; } }
 .names-col {
-  position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 2em;
+  position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 2.1em;
   display: flex; align-items: center; overflow: hidden; pointer-events: none;
   font-size: clamp(1rem, 2.2vw, 2.35rem);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-in, 90px), #000 90%, transparent 100%);
-          mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-in, 90px), #000 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-in, 60px), #000 92%, transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-in, 60px), #000 92%, transparent 100%);
 }
-.names-list { display: flex; gap: 1.1em; width: max-content; will-change: transform; }
+.names-list { display: flex; align-items: center; gap: 1.3em; width: max-content; will-change: transform; }
 .names-list li {
   --p: 0; --c: var(--red-hot);
   flex: none; white-space: nowrap;
-  font-family: var(--font-display); text-transform: uppercase; line-height: 1;
+  font-family: var(--font-display); text-transform: uppercase; line-height: .98;
   color: color-mix(in srgb, var(--c) calc(var(--p) * 100%), rgba(255, 255, 255, .2));
   text-shadow: 0 0 22px color-mix(in srgb, var(--c) calc(var(--p) * 60%), transparent);
 }
+.names-list li .nl { display: block; }
 .names-list li:nth-child(3n+2) { --c: var(--blue-light); }
 .names-list li:nth-child(3n+3) { --c: var(--gold); }
-@media (max-width: 899px) { .names-col { font-size: clamp(.75rem, 3.5vw, 1.17rem); } }
+@media (max-width: 899px) {
+  .names-col { font-size: clamp(.8rem, 3.6vw, 1.17rem); }
+  /* names sit right under the menu bar, logo follows close behind */
+  .hero { justify-content: flex-start; padding-top: calc(var(--header-h) + 3.4em); }
+  .hero-logo { margin-bottom: 14px; }
+  .hero-wave { margin-top: auto; }
+}
+.nowrap { white-space: nowrap; }
 
 /* ---------- Mission: color logo over a ghosted vintage map ---------- */
 .mission { overflow: hidden; }
 /* Dissolve the top edge into the hero instead of a hard rounded card edge */
 .js .mission.panel {
   border-radius: 0; box-shadow: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,.55) clamp(30px, 4vw, 60px), #000 clamp(90px, 11vw, 170px));
-          mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,.55) clamp(30px, 4vw, 60px), #000 clamp(90px, 11vw, 170px));
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 var(--fade, 0px));
+          mask-image: linear-gradient(180deg, transparent 0, #000 var(--fade, 0px));
 }
 .mission-map {
   position: absolute; inset: 0;
@@ -477,7 +485,8 @@ section { position: relative; padding: clamp(72px, 11vw, 160px) 0; }
 }
 .mission .wrap { position: relative; }
 .mission-top { display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px 56px; align-items: center; }
-.mission .mega { font-size: clamp(3.2rem, 8.6vw, 9rem); }
+.mission .mega { font-size: clamp(3.2rem, 8.6vw, 9rem); margin-bottom: .12em; }
+.mission-grid { margin-top: clamp(8px, 1.4vw, 20px); }
 .mission-logo {
   width: 100%; max-width: 520px; height: auto; justify-self: end;
   filter: drop-shadow(0 24px 40px rgba(10, 10, 40, .18));
@@ -606,3 +615,25 @@ section { position: relative; padding: clamp(72px, 11vw, 160px) 0; }
   transform: scale(.55); opacity: 0; transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .2s;
 }
 .poster-zoom.on img { transform: none; opacity: 1; }
+
+/* ---------- Sub-heads: the old eyebrows, now set below each headline ---------- */
+.eyebrow::before { content: none; display: none; }
+.eyebrow.subhead {
+  display: flex; font-size: clamp(.85rem, .35vw + .78rem, 1.08rem); letter-spacing: .2em;
+  margin: -.2em 0 clamp(20px, 2.6vw, 34px);
+}
+.section-light .eyebrow.subhead { color: var(--muted-light); }
+.section-dark .eyebrow.subhead, .section-navy .eyebrow.subhead { color: var(--muted-dark); }
+.support .eyebrow.subhead { justify-content: center; color: rgba(255,255,255,.85); }
+.events .eyebrow.subhead { color: var(--gold); }
+
+/* ---------- Gold records in the Legacy Artists cards (placeholder art) ---------- */
+.gold-record {
+  position: absolute; z-index: 0; top: 7%; right: -16%; width: 64%; height: auto; pointer-events: none;
+  filter: drop-shadow(0 14px 28px rgba(0,0,0,.45));
+  animation: spin 14s linear infinite;
+}
+.artist-card:nth-child(even) .gold-record { animation-duration: 17s; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.artist-num { z-index: 1; }
+.artist-card .mini { z-index: 1; }
