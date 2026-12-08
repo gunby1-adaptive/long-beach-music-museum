@@ -19,6 +19,56 @@
     if (navEvent) navEvent.hidden = false;
   }
 
+  /* ---------- No orphans ----------
+     Ties the last two words of every text block together with a
+     non-breaking space, so a single word never sits alone on the last
+     line. If that would push a block wider than its box, it is undone. */
+  var orphanSkip = ".names-list, .marquee, .yt-songs, .site-nav, .presets, .hero-title, script, style, button, input, textarea, select";
+  var blockDisp = /^(block|list-item|flex|grid|table|table-cell|flow-root)$/;
+  var tied = [];
+  Array.prototype.forEach.call(document.querySelectorAll("main *, footer *"), function (el) {
+    if (el.closest(orphanSkip)) return;
+    var cs = getComputedStyle(el);
+    if (!blockDisp.test(cs.display) || cs.whiteSpace === "nowrap") return;
+    var kids = el.children;
+    for (var k = 0; k < kids.length; k++) {
+      var d = getComputedStyle(kids[k]).display;
+      if (d !== "inline" && d !== "inline-block" && d !== "none" && kids[k].tagName !== "BR") return;
+    }
+    // a two-word block (like a name) is allowed to stack one word per line
+    if (el.textContent.trim().split(/\s+/).length < 3) return;
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), nodes = [], n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    var seenWord = false;
+    for (var i = nodes.length - 1; i >= 0; i--) {
+      var t = nodes[i].nodeValue, j = t.length - 1;
+      if (!seenWord) { while (j >= 0 && /\s/.test(t[j])) j--; }
+      while (j >= 0 && !/\s/.test(t[j])) { seenWord = true; j--; }
+      if (j >= 0 && seenWord) {
+        if (!/\S/.test(t.slice(0, j)) && i === 0) return;   // only one word in the block
+        nodes[i].nodeValue = t.slice(0, j) + " " + t.slice(j + 1);
+        tied.push({ el: el, node: nodes[i], at: j, was: t[j] });
+        return;
+      }
+    }
+  });
+  function untieOverflow() {
+    tied.forEach(function (r) {
+      var over = function () { return r.el.scrollWidth > r.el.clientWidth + 1; };
+      // a big headline can step its type down a little to keep the last two words together
+      if (over() && /^H[1-4]$/.test(r.el.tagName)) {
+        for (var step = 1; step <= 5 && over(); step++) r.el.style.setProperty("--fit", 1 - step * 0.04);
+        if (over()) r.el.style.removeProperty("--fit");
+      }
+      if (over()) {
+        var t = r.node.nodeValue;
+        r.node.nodeValue = t.slice(0, r.at) + r.was + t.slice(r.at + 1);
+      }
+    });
+  }
+  untieOverflow();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(untieOverflow);
+
   /* ---------- Header + mobile nav ---------- */
   var header = document.querySelector(".site-header");
   var toggle = document.querySelector(".nav-toggle");
@@ -440,7 +490,7 @@
   /* =========================================================
      HERO NAMES STREAM
      One row of names slides out from behind the hero logo and
-     drifts toward the right edge, filling with color as it nears it.
+     drifts toward the right edge, at full color through the middle.
      ========================================================= */
   var namesCol = document.querySelector(".names-col");
   var names = null;
@@ -455,6 +505,8 @@
         var len = Math.max(words.slice(0, s).join(" ").length, words.slice(s).join(" ").length);
         if (len < bestLen) { bestLen = len; best = s; }
       }
+      // never leave a lone initial like the "G" in Warren G on its own line
+      if (words.slice(0, best).join(" ").length < 3 || words.slice(best).join(" ").length < 3) return;
       li.setAttribute("aria-label", words.join(" "));
       li.innerHTML = "";
       [words.slice(0, best).join(" "), words.slice(best).join(" ")].forEach(function (txt) {
@@ -489,6 +541,9 @@
       }
       this.colLeft = this.col.getBoundingClientRect().left;
       this.w = this.col.offsetWidth || 1;
+      // names are at full strength across the middle of the row, then fade out
+      this.mid = this.colLeft + this.w / 2;
+      this.hold = this.w * (window.innerWidth < 900 ? 0.16 : 0.14);
       this.lefts = this.items.map(function (li) { return li.offsetLeft; });
       this.widths = this.items.map(function (li) { return li.offsetWidth; });
       this.loop = this.list.scrollWidth / 2 || 1;
@@ -501,11 +556,11 @@
       this.offset = (this.offset + dt * (24 + energy * 140)) % this.loop;
       var x = this.offset - this.loop;   // moves left to right
       this.list.style.transform = "translate3d(" + x.toFixed(1) + "px,0,0)";
-      var vw = window.innerWidth, reach = vw * (vw < 900 ? 0.3 : 0.2);
+      var vw = window.innerWidth, reach = this.w * (vw < 900 ? 0.24 : 0.2);
       for (var i = 0; i < this.items.length; i++) {
         // full color at the middle of the screen, ghosted toward either side
         var cx = this.colLeft + this.lefts[i] + x + this.widths[i] / 2;
-        var pop = 1 - smooth(clamp01(Math.abs(cx - vw / 2) / reach));
+        var pop = 1 - smooth(clamp01((Math.abs(cx - this.mid) - this.hold) / reach));
         var el = this.items[i];
         var q = Math.round(pop * 100) / 100;
         if (el._p !== q) { el.style.setProperty("--p", q); el._p = q; }
