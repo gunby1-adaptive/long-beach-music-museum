@@ -674,14 +674,21 @@
   // Paste the LBMM YouTube playlist ID here (the part after "list=" in its URL).
   // Edit the playlist on YouTube, not here: the player always plays its current saved order.
   var LBMM_PLAYLIST_ID = "PLXQeJm9ZPN7A";
+  // Second LBMM channel: paste its playlist ID here and its preset button appears.
+  // Also add the ID to CHANNELS in tools/refresh-songs.py and run it, so its Songs list fills in.
+  var LBMM2_PLAYLIST_ID = "";
   var STATIONS = {
     kkjz: { name: "KJazz 88.1", short: "KJazz", needle: 6.5, site: "https://kkjz.org",
             stream: "https://streaming.live365.com/a49833" },
     klbp: { name: "KLBP 99.1 Long Beach Public Radio", short: "KLBP", needle: 56, site: "https://www.klbp.org",
             stream: "https://ice5.securenetsystems.net/KLBP" },
     lbmm: { name: "LBMM Radio: Long Beach artists", short: "LBMM", needle: 93, site: "",
-            youtube: LBMM_PLAYLIST_ID }
+            youtube: LBMM_PLAYLIST_ID },
+    lbmm2: { name: "LBMM Radio 2", short: "LBMM 2", needle: 97, site: "",
+            youtube: LBMM2_PLAYLIST_ID }
   };
+  if (!LBMM2_PLAYLIST_ID) delete STATIONS.lbmm2;
+  else STATIONS.lbmm.needle = 85;
 
   var radioWrap = document.querySelector("[data-radio]");
   var radio = document.querySelector(".radio-audio");
@@ -692,7 +699,11 @@
     var tuner = document.getElementById("tuner");
     document.body.appendChild(tuner); // keep it out of the header so it can sit fixed on screen
     var needle = tuner.querySelector(".dial-needle");
-    var presets = Array.prototype.slice.call(tuner.querySelectorAll("[data-station]"));
+    var presets = Array.prototype.slice.call(tuner.querySelectorAll("[data-station]")).filter(function (b) {
+      var on = !!STATIONS[b.getAttribute("data-station")];
+      b.hidden = !on;
+      return on;
+    });
     var tPlay = tuner.querySelector(".tuner-play");
     var nowEl = tuner.querySelector(".tuner-now");
     var linkEl = tuner.querySelector(".tuner-link");
@@ -704,24 +715,30 @@
     var dockBtns = all(".yt-dock-btns button");
     var dockToggles = all(".yt-dock-toggle");
     var setNow = function (txt) { dockNows.forEach(function (n) { n.textContent = txt; }); };
+    var dockName = dock && dock.querySelector(".yt-dock-name");
+    var songsBtn = dock && dock.querySelector(".yt-songs-toggle");
+    var songsList = dock && dock.querySelector(".yt-songs");
+    var isYT = function () { return !!(STATIONS[current] && STATIONS[current].youtube); };
 
-    // Remember where the listener left off; first visit starts somewhere random.
+    // Remember where the listener left off on each channel; first visit starts somewhere random.
     var YT_KEY = "lbmm-yt-spot";
-    var readSpot = function () { try { return JSON.parse(localStorage.getItem(YT_KEY) || "null"); } catch (err) { return null; } };
+    var ytList = "";
+    var spotKey = function (list) { return list === LBMM_PLAYLIST_ID ? YT_KEY : YT_KEY + ":" + list; };
+    var readSpot = function (list) { try { return JSON.parse(localStorage.getItem(spotKey(list)) || "null"); } catch (err) { return null; } };
     var saveSpot = function () {
-      if (!ytReady || !ytPlayer || !ytPlayer.getPlaylistIndex) return;
+      if (!ytReady || !ytPlayer || !ytPlayer.getPlaylistIndex || !ytList) return;
       try {
         var i = ytPlayer.getPlaylistIndex(), t = ytPlayer.getCurrentTime ? ytPlayer.getCurrentTime() : 0;
         var pl = ytPlayer.getPlaylist ? ytPlayer.getPlaylist() : null;
-        if (i >= 0) localStorage.setItem(YT_KEY, JSON.stringify({ i: i, t: Math.floor(t || 0), n: pl ? pl.length : 0 }));
+        if (i >= 0) localStorage.setItem(spotKey(ytList), JSON.stringify({ i: i, t: Math.floor(t || 0), n: pl ? pl.length : 0 }));
       } catch (err) {}
     };
-    setInterval(function () { if (ytPlayer && current === "lbmm" && playing) saveSpot(); }, 5000);
+    setInterval(function () { if (ytPlayer && isYT() && playing) saveSpot(); }, 5000);
     window.addEventListener("pagehide", saveSpot);
 
     // The slim bar shows while LBMM plays and the footer player is off screen.
     var dockInView = false;
-    var updateMini = function () { if (mini) mini.hidden = !(current === "lbmm" && playing && !dockInView); };
+    var updateMini = function () { if (mini) mini.hidden = !(isYT() && playing && !dockInView); };
     if (dock && "IntersectionObserver" in window) {
       new IntersectionObserver(function (en) { dockInView = en[0].isIntersecting; updateMini(); }, { threshold: 0.35 }).observe(dock);
     }
@@ -756,15 +773,71 @@
       var d = ytPlayer && ytPlayer.getVideoData ? ytPlayer.getVideoData() : null;
       if (!d || !d.title) return;
       setNow(d.title);
-      if (current === "lbmm" && playing) nowEl.textContent = "Now playing: " + d.title;
+      if (isYT() && playing) nowEl.textContent = "Now playing: " + d.title;
+      markSong(d.video_id);
     };
+
+    /* Songs list: the saved titles from js/songs.js, matched to the player by video ID
+       so it stays right even if the playlist order changes before the list is refreshed. */
+    var pendingSong = null;
+    var markSong = function (vid) {
+      if (!songsList) return;
+      var hit = null;
+      Array.prototype.forEach.call(songsList.querySelectorAll("button"), function (b) {
+        var on = b.getAttribute("data-id") === vid;
+        b.setAttribute("aria-current", String(on));
+        if (on) hit = b;
+      });
+      if (hit && !songsList.hidden) {
+        var top = hit.offsetTop - songsList.offsetTop, h = songsList.clientHeight;
+        if (top < songsList.scrollTop || top > songsList.scrollTop + h - hit.offsetHeight) songsList.scrollTop = top - h / 3;
+      }
+    };
+    var playSong = function (vid, idx) {
+      if (!ytReady) { pendingSong = { id: vid, i: idx }; return; }
+      var pl = ytPlayer.getPlaylist ? ytPlayer.getPlaylist() : null;
+      var at = pl ? pl.indexOf(vid) : -1;
+      ytPlayer.playVideoAt(at >= 0 ? at : idx);
+    };
+    var buildSongs = function (list) {
+      if (!songsList) return;
+      var songs = (window.LBMM_SONGS && window.LBMM_SONGS[list]) || [];
+      songsBtn.hidden = !songs.length;
+      if (!songs.length) songsList.hidden = true;
+      if (songsList.getAttribute("data-list") === list) return;
+      songsList.setAttribute("data-list", list);
+      songsList.innerHTML = "";
+      songs.forEach(function (sg, i) {
+        var li = document.createElement("li");
+        var b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("data-id", sg.id);
+        var span = document.createElement("span");
+        var t = document.createElement("b"); t.textContent = sg.t; span.appendChild(t);
+        if (sg.a) { span.appendChild(document.createTextNode(" ")); var a = document.createElement("small"); a.textContent = sg.a; span.appendChild(a); }
+        b.appendChild(span);
+        b.addEventListener("click", function () { playSong(sg.id, i); });
+        li.appendChild(b);
+        songsList.appendChild(li);
+      });
+    };
+    if (songsBtn) songsBtn.addEventListener("click", function () {
+      var open = songsList.hidden;
+      songsList.hidden = !open;
+      songsBtn.setAttribute("aria-expanded", String(open));
+      if (open && ytReady) { var d = ytPlayer.getVideoData && ytPlayer.getVideoData(); if (d) markSong(d.video_id); }
+      layoutPanels();
+    });
     var startYT = function (list) {
       var mount = document.createElement("div");
       dockFrame.appendChild(mount);
       setNow("Loading the playlist…");
       setDockBtns(false); setToggle(true);
       var session = ytSession;
-      var spot = readSpot();
+      ytList = list;
+      buildSongs(list);
+      if (dockName) dockName.textContent = STATIONS[current].name;
+      var spot = readSpot(list);
       // resume the saved spot, or pick a random track when we know the playlist size
       var startAt = spot ? spot.i + 1 : 0;  // the embed's index setting counts from 1
       var startSec = spot ? spot.t : 0;
@@ -782,7 +855,10 @@
               setDockBtns(true); setToggle(false);
               setNow("Press play");
               var pl = e.target.getPlaylist ? e.target.getPlaylist() : null;
-              if (!spot && pl && pl.length > 1) {
+              if (pendingSong) {
+                var ps = pendingSong; pendingSong = null;
+                playSong(ps.id, ps.i);
+              } else if (!spot && pl && pl.length > 1) {
                 e.target.playVideoAt(Math.floor(Math.random() * pl.length));  // first visit: random start
               } else {
                 e.target.playVideo();
@@ -806,7 +882,7 @@
       saveSpot();
       ytSession++;
       if (ytPlayer) { try { ytPlayer.destroy(); } catch (err) {} }
-      ytPlayer = null; ytReady = false;
+      ytPlayer = null; ytReady = false; ytList = "";
     };
     all(".yt-dock-prev").forEach(function (b) { b.addEventListener("click", function () { if (ytReady) ytPlayer.previousVideo(); }); });
     all(".yt-dock-next").forEach(function (b) { b.addEventListener("click", function () { if (ytReady) ytPlayer.nextVideo(); }); });
@@ -858,8 +934,7 @@
       tPlay.setAttribute("aria-label", playing ? "Stop" : "Play");
       label.textContent = playing ? st.short : "LBMM Radio";
       playBtn.setAttribute("aria-label", (playing ? "Stop " : "Play ") + st.name);
-      if (current === "lbmm" && !st.youtube) nowEl.textContent = "The LBMM playlist is coming soon.";
-      else if (current === "lbmm") nowEl.textContent = playing ? "Now playing in the video window" : "Long Beach artists, on video";
+      if (st.youtube) nowEl.textContent = playing ? "Now playing in the video window" : "Long Beach artists, on video";
       else nowEl.textContent = (playing ? "Now playing: " : "") + st.name;
       linkEl.hidden = !st.site;
       if (st.site) linkEl.href = st.site;

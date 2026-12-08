@@ -77,6 +77,8 @@
           <button type="button" role="radio" aria-checked="false" data-station="kkjz"><b>KJazz</b><small>88.1 · Jazz and blues</small></button>
           <button type="button" role="radio" aria-checked="false" data-station="klbp"><b>KLBP</b><small>99.1 · Long Beach Public Radio</small></button>
           <button type="button" role="radio" aria-checked="false" data-station="lbmm"><b>LBMM</b><small>Long Beach artists playlist</small></button>
+          <!-- Second LBMM channel: shows once its playlist ID is set in js/site.js -->
+          <button type="button" role="radio" aria-checked="false" data-station="lbmm2" hidden><b>LBMM 2</b><small>Second playlist</small></button>
         </div>
         <div class="tuner-bar">
           <button class="tuner-play" type="button" aria-pressed="false" aria-label="Play">
@@ -485,7 +487,7 @@
       <!-- LBMM Radio video player. It lives at the very bottom of the page, below the
            copyright. While it plays, a slim control bar stays on screen instead. -->
       <div class="yt-dock" id="lbmm-player" aria-label="LBMM Radio video player" hidden>
-        <div class="yt-dock-bar"><span>LBMM Radio</span><button type="button" class="yt-dock-stop" aria-label="Stop LBMM Radio">×</button></div>
+        <div class="yt-dock-bar"><span class="yt-dock-name">LBMM Radio</span><button type="button" class="yt-dock-stop" aria-label="Stop LBMM Radio">×</button></div>
         <div class="yt-dock-frame"></div>
         <div class="yt-dock-ctrl">
           <p class="yt-dock-now" aria-live="polite">Loading the playlist…</p>
@@ -495,6 +497,8 @@
             <button type="button" class="yt-dock-next" aria-label="Next track" disabled>⏭</button>
           </div>
         </div>
+        <button type="button" class="yt-songs-toggle" aria-expanded="false" aria-controls="yt-songs">Songs <span aria-hidden="true">▾</span></button>
+        <ol class="yt-songs" id="yt-songs" hidden></ol>
       </div>
     </div>
   </footer>
@@ -524,6 +528,7 @@
     </video>
   </dialog>
 
+  <script src="js/songs.js" defer></script>
   <script src="js/site.js" defer></script>
 </body>
 </html>
