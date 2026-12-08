@@ -502,6 +502,8 @@
       if (words.length < 2) return;
       var best = 1, bestLen = Infinity;
       for (var s = 1; s < words.length; s++) {
+        // keep name particles with what follows: "Zack / de la Rocha", never "Zack de / la Rocha"
+        if (/^(de|del|la|le|da|di|van|von|der)$/i.test(words[s - 1]) || /^[a-z]/.test(words[s])) continue;
         var len = Math.max(words.slice(0, s).join(" ").length, words.slice(s).join(" ").length);
         if (len < bestLen) { bestLen = len; best = s; }
       }
