@@ -10,10 +10,7 @@ window.LBMM_SONGS = {
   {
    "id": "XeIQtJiucK0",
    "a": "WAR",
-   "t": "Galaxy",
-   "also": [
-    "zLydq310_C4"
-   ]
+   "t": "Galaxy"
   },
   {
    "id": "i7gC5-82Cl8",
@@ -446,9 +443,56 @@ window.LBMM_SONGS = {
    "t": "Intuition"
   },
   {
+   "id": "zLydq310_C4",
+   "a": "WAR",
+   "t": "Galaxy"
+  },
+  {
    "id": "fD7UP_gCW_g",
    "a": "WAR",
    "t": "What If"
+  },
+  {
+   "id": "6ZktNItwexo",
+   "a": "No Doubt",
+   "t": "Spiderwebs"
+  },
+  {
+   "id": "PX66CW-gi1I",
+   "a": "The Pyramids",
+   "t": "Out Of Limits"
+  },
+  {
+   "id": "484vkSXicak",
+   "a": "The Pyramids",
+   "t": "Midnight Run"
+  },
+  {
+   "id": "rZSMp-_CYpA",
+   "a": "The Pyramids",
+   "t": "Bikini Drag"
+  },
+  {
+   "id": "jNn_UoI97GU",
+   "a": "The Carpenters",
+   "t": "Please Mr. Postman"
+  },
+  {
+   "id": "WbmxfvXdABM",
+   "a": "The Carpenters",
+   "t": "(They Long to Be) Close to You"
+  },
+  {
+   "id": "4nO4W1_jea8",
+   "a": "The Carpenters",
+   "t": "Yesterday Once More"
+  },
+  {
+   "id": "WtzaZcPKhyA",
+   "a": "The Carpenters",
+   "t": "Sing"
   }
  ]
 };
+/* Used by the site to tidy titles of songs added since this file was made */
+window.LBMM_ARTIST_ALIASES = {"snoopdoggtv": "Snoop Dogg", "thengdb": "Nitty Gritty Dirt Band", "blonded": "Frank Ocean", "war": "WAR", "the pyramids": "The Pyramids", "spike jones": "Spike Jones and His City Slickers", "spike jones and his city slickers": "Spike Jones and His City Slickers", "carpenters": "The Carpenters"};

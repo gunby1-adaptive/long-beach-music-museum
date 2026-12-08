@@ -841,13 +841,16 @@
       markSong(d.video_id);
     };
 
-    /* Songs list: the saved titles from js/songs.js, matched to the player by video ID
-       so it stays right even if the playlist order changes before the list is refreshed. */
+    /* Songs list: follows the live YouTube playlist, in its order, repeats included.
+       The player reports the playlist's video IDs; names come from js/songs.js, or for
+       songs added since, from YouTube's public title lookup (saved in this browser).
+       The Refresh button re-reads the playlist from YouTube without stopping the music. */
     var pendingSong = null;
     /* Each song has an on/off switch, saved in this browser per playlist.
        Songs switched off are skipped. Picking a song from the list plays it and switches it back on. */
-    var OFF_KEY = "lbmm-songs-off:";
-    var offSongs = {}, songOf = {}, songCount = 0, skipDir = 1, chosenVid = null, skipping = null;
+    var OFF_KEY = "lbmm-songs-off:", IDS_KEY = "lbmm-playlist:", TITLE_KEY = "lbmm-song-titles";
+    var offSongs = {}, songCount = 0, skipDir = 1, chosenVid = null, skipping = null;
+    var listIds = [];            // video IDs as the Songs list shows them
     var readOff = function (list) {
       offSongs = {};
       try { (JSON.parse(localStorage.getItem(OFF_KEY + list) || "[]")).forEach(function (id) { offSongs[id] = true; }); } catch (err) {}
@@ -855,16 +858,20 @@
     var saveOff = function () {
       try { localStorage.setItem(OFF_KEY + ytList, JSON.stringify(Object.keys(offSongs))); } catch (err) {}
     };
-    var isOff = function (vid) { var id = songOf[vid]; return !!(id && offSongs[id]); };
-    var allOff = function () { return songCount > 0 && Object.keys(offSongs).length >= songCount; };
+    var isOff = function (vid) { return !!(vid && offSongs[vid]); };
+    var allOff = function () {
+      if (!listIds.length) return false;
+      for (var k = 0; k < listIds.length; k++) if (!offSongs[listIds[k]]) return false;
+      return true;
+    };
     var setSwitch = function (id, on) {
       if (on) delete offSongs[id]; else offSongs[id] = true;
       saveOff();
-      var row = songsList && songsList.querySelector('li[data-id="' + id + '"]');
-      if (row) {
+      if (!songsList) return;
+      Array.prototype.forEach.call(songsList.querySelectorAll('li[data-id="' + id + '"]'), function (row) {
         row.classList.toggle("is-off", !on);
         row.querySelector(".song-switch").setAttribute("aria-checked", String(on));
-      }
+      });
     };
     // when a switched-off song comes up, move on in the direction the listener was going
     var skipIfOff = function () {
@@ -877,78 +884,205 @@
     };
     var markSong = function (vid) {
       if (!songsList) return;
-      var hit = null;
-      Array.prototype.forEach.call(songsList.querySelectorAll(".song-play"), function (b) {
-        var on = b.getAttribute("data-id") === vid || (" " + (b.getAttribute("data-also") || "") + " ").indexOf(" " + vid + " ") >= 0;
-        b.setAttribute("aria-current", String(on));
-        if (on) hit = b;
-      });
+      var at = ytReady && ytPlayer.getPlaylistIndex ? ytPlayer.getPlaylistIndex() : -1;
+      var rows = songsList.querySelectorAll(".song-play"), hit = null;
+      // the same song can be on the list twice: prefer the row at the player's position
+      if (rows[at] && rows[at].getAttribute("data-id") === vid) hit = rows[at];
+      Array.prototype.forEach.call(rows, function (b) { if (!hit && b.getAttribute("data-id") === vid) hit = b; });
+      Array.prototype.forEach.call(rows, function (b) { b.setAttribute("aria-current", String(b === hit)); });
       if (hit && !songsList.hidden) {
         var top = hit.offsetTop - songsList.offsetTop, h = songsList.clientHeight;
         if (top < songsList.scrollTop || top > songsList.scrollTop + h - hit.offsetHeight) songsList.scrollTop = top - h / 3;
       }
     };
+    var sameIds = function (a, b) { return !!a && !!b && a.length === b.length && a.join() === b.join(); };
     var playSong = function (vid, idx) {
       if (vid) { chosenVid = vid; if (offSongs[vid]) setSwitch(vid, true); }
       skipDir = 1;
       if (!ytReady) { pendingSong = { id: vid, i: idx }; return; }
       var pl = ytPlayer.getPlaylist ? ytPlayer.getPlaylist() : null;
-      var at = pl ? pl.indexOf(vid) : -1;
-      if (at >= 0) ytPlayer.playVideoAt(at);
-      else if (idx != null) ytPlayer.playVideoAt(idx);
+      if (!vid || (pl && pl[idx] === vid)) return ytPlayer.playVideoAt(idx);
+      if (pl && sameIds(pl, listIds)) return ytPlayer.playVideoAt(pl.indexOf(vid));
+      // the playlist changed on YouTube since the player loaded it: reload it at this song
+      ytPlayer.loadPlaylist({ listType: "playlist", list: ytList, index: idx });
+      setTimeout(function () { try { ytPlayer.setLoop(true); } catch (err) {} }, 1500);
     };
-    var buildSongs = function (list) {
+
+    // Song names: songs.js first, then titles looked up from YouTube and saved here
+    var songMeta = {};
+    Object.keys(window.LBMM_SONGS || {}).forEach(function (l) {
+      window.LBMM_SONGS[l].forEach(function (sg) { songMeta[sg.id] = { a: sg.a, t: sg.t }; });
+    });
+    var titleCache = {};
+    try { titleCache = JSON.parse(localStorage.getItem(TITLE_KEY) || "{}") || {}; } catch (err) {}
+    var ALIASES = window.LBMM_ARTIST_ALIASES || {};
+    var NOISE = /\s*[\(\[][^\)\]]*(official|video|audio|lyric|visuali[sz]er|remaster|hd|4k|hq|explicit|clean|version|edit|mv|music video|from|live at|performance|feat\.?[^\)\]]*remix)[^\)\]]*[\)\]]/ig;
+    var tidyTitle = function (raw, channel) {   // same rules as tools/refresh-songs.py
+      var t = (raw || "").trim();
+      for (var k = 0; k < 3; k++) t = t.replace(NOISE, "").trim();
+      t = t.replace(/\s*\|\s*.*$/, "").replace(/\s{2,}/g, " ").replace(/^[\s\-–—·]+|[\s\-–—·]+$/g, "");
+      var artist = "", song = t, m = t.match(/^(.+?)\s+[-–—]\s+(.+)$/);
+      if (m) { artist = m[1].trim(); song = m[2].trim(); }
+      else artist = (channel || "").replace(/\s*-\s*Topic$|VEVO$|\s*Official$/i, "").trim();
+      song = song.replace(/^[\s"“”]+|[\s"“”]+$/g, "").replace(/\s+([?!.,])/g, "$1")
+        .replace(/\.(wmv|mp4|avi|mov)$/i, "").replace(/\s*\(\d{4}\)$/, "");
+      artist = ALIASES[artist.toLowerCase()] || artist;
+      return { a: artist, t: song };
+    };
+    var metaFor = function (vid) { return songMeta[vid] || titleCache[vid] || null; };
+    var lookups = [], lookupBusy = 0, looked = {};
+    var lookUp = function (vid) {
+      if (looked[vid]) return;
+      looked[vid] = true;
+      lookups.push(vid);
+      pumpLookups();
+    };
+    var pumpLookups = function () {
+      while (lookupBusy < 4 && lookups.length) {
+        (function (vid) {
+          lookupBusy++;
+          fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + vid))
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (j) {
+              var m = j && j.title ? tidyTitle(j.title, j.author_name) : { a: "", t: "Video unavailable", gone: true };
+              if (!m.gone) {
+                titleCache[vid] = m;
+                try { localStorage.setItem(TITLE_KEY, JSON.stringify(titleCache)); } catch (err) {}
+              }
+              fillRows(vid, m);
+            })
+            .catch(function () { looked[vid] = false; })
+            .then(function () { lookupBusy--; pumpLookups(); });
+        })(lookups.shift());
+      }
+    };
+    var fillRows = function (vid, m) {
       if (!songsList) return;
-      var songs = (window.LBMM_SONGS && window.LBMM_SONGS[list]) || [];
-      songsBtn.hidden = !songs.length;
-      if (!songs.length) songsList.hidden = true;
-      if (songsList.getAttribute("data-list") === list) return;
+      Array.prototype.forEach.call(songsList.querySelectorAll('li[data-id="' + vid + '"]'), function (li) {
+        var span = li.querySelector(".song-play span");
+        span.innerHTML = "";
+        var t = document.createElement("b"); t.textContent = m.t; span.appendChild(t);
+        if (m.a) { span.appendChild(document.createTextNode(" ")); var a = document.createElement("small"); a.textContent = m.a; span.appendChild(a); }
+        li.querySelector(".song-switch").setAttribute("aria-label", "Play " + m.t + (m.a ? " by " + m.a : ""));
+        li.classList.toggle("is-gone", !!m.gone);
+      });
+    };
+
+    var savedIds = function (list) {
+      try { var v = JSON.parse(localStorage.getItem(IDS_KEY + list) || "null"); if (v && v.length) return v; } catch (err) {}
+      return ((window.LBMM_SONGS && window.LBMM_SONGS[list]) || []).map(function (sg) { return sg.id; });
+    };
+    var songsStatus = null;
+    var buildSongs = function (list, ids) {
+      if (!songsList) return;
+      var fresh = !!ids;
+      ids = ids || savedIds(list);
+      if (fresh) { try { localStorage.setItem(IDS_KEY + list, JSON.stringify(ids)); } catch (err) {} }
+      songsBtn.hidden = !ids.length;
+      if (!ids.length) songsList.hidden = true;
+      if (songsList.getAttribute("data-list") === list && sameIds(ids, listIds)) return;
+      var keepScroll = songsList.scrollTop;
       songsList.setAttribute("data-list", list);
       songsList.innerHTML = "";
+      listIds = ids.slice();
       readOff(list);
-      songOf = {}; songCount = songs.length;
+      songCount = ids.length;
       var tools = document.createElement("li");
       tools.className = "yt-songs-tools";
-      var hint = document.createElement("span");
-      hint.textContent = "Switch a song off to skip it.";
+      songsStatus = document.createElement("span");
+      songsStatus.textContent = ids.length + " songs. Switch one off to skip it.";
       var allOn = document.createElement("button");
       allOn.type = "button"; allOn.className = "song-all-on"; allOn.textContent = "All on";
-      allOn.addEventListener("click", function () { songs.forEach(function (sg) { setSwitch(sg.id, true); }); });
-      tools.appendChild(hint); tools.appendChild(allOn);
+      allOn.addEventListener("click", function () { listIds.forEach(function (id) { if (offSongs[id]) setSwitch(id, true); }); });
+      tools.appendChild(songsStatus); tools.appendChild(allOn);
       songsList.appendChild(tools);
-      songs.forEach(function (sg, i) {
-        songOf[sg.id] = sg.id;
-        (sg.also || []).forEach(function (v) { songOf[v] = sg.id; });
+      ids.forEach(function (vid, i) {
         var li = document.createElement("li");
-        li.setAttribute("data-id", sg.id);
+        li.setAttribute("data-id", vid);
         var b = document.createElement("button");
         b.type = "button";
         b.className = "song-play";
-        b.setAttribute("data-id", sg.id);
-        if (sg.also) b.setAttribute("data-also", sg.also.join(" "));
-        var span = document.createElement("span");
-        var t = document.createElement("b"); t.textContent = sg.t; span.appendChild(t);
-        if (sg.a) { span.appendChild(document.createTextNode(" ")); var a = document.createElement("small"); a.textContent = sg.a; span.appendChild(a); }
-        b.appendChild(span);
-        b.addEventListener("click", function () { playSong(sg.id, i); });
+        b.setAttribute("data-id", vid);
+        b.appendChild(document.createElement("span"));
+        b.addEventListener("click", function () { playSong(vid, i); });
         var sw = document.createElement("button");
         sw.type = "button";
         sw.className = "song-switch";
         sw.setAttribute("role", "switch");
-        sw.setAttribute("aria-label", "Play " + sg.t + (sg.a ? " by " + sg.a : ""));
         sw.addEventListener("click", function () {
-          var on = !!offSongs[sg.id];
-          setSwitch(sg.id, on);
+          var on = !!offSongs[vid];
+          setSwitch(vid, on);
           // switching off the song that's playing moves on to the next one
-          if (!on && ytReady && songOf[(ytPlayer.getVideoData() || {}).video_id] === sg.id) { chosenVid = null; skipDir = 1; skipIfOff(); }
+          if (!on && ytReady && (ytPlayer.getVideoData() || {}).video_id === vid) { chosenVid = null; skipDir = 1; skipIfOff(); }
         });
         li.appendChild(b);
         li.appendChild(sw);
         songsList.appendChild(li);
-        li.classList.toggle("is-off", !!offSongs[sg.id]);
-        sw.setAttribute("aria-checked", String(!offSongs[sg.id]));
+        li.classList.toggle("is-off", !!offSongs[vid]);
+        sw.setAttribute("aria-checked", String(!offSongs[vid]));
+        var m = metaFor(vid);
+        fillRows(vid, m || { a: "", t: "Loading title…" });
+        if (!m) lookUp(vid);
+      });
+      songsList.scrollTop = keepScroll;
+      if (ytReady) { var d = ytPlayer.getVideoData && ytPlayer.getVideoData(); if (d) markSong(d.video_id); }
+    };
+
+    // Read a playlist's current video IDs from YouTube with a hidden, silent player
+    var readPlaylist = function (list, done) {
+      loadYT(function () {
+        var box = document.createElement("div");
+        box.style.cssText = "position:fixed;left:-9999px;top:0;width:200px;height:120px;pointer-events:none";
+        box.setAttribute("aria-hidden", "true");
+        var mount = document.createElement("div");
+        box.appendChild(mount);
+        document.body.appendChild(box);
+        var finished = false, tries = 0, probe;
+        var finish = function (ids) {
+          if (finished) return;
+          finished = true;
+          try { probe.destroy(); } catch (err) {}
+          box.remove();
+          done(ids && ids.length ? ids : null);
+        };
+        probe = new YT.Player(mount, {
+          host: "https://www.youtube-nocookie.com", width: 200, height: 120,
+          playerVars: { listType: "playlist", list: list, autoplay: 0, mute: 1 },
+          events: {
+            onReady: function (e) {
+              (function poll() {
+                var pl = e.target.getPlaylist ? e.target.getPlaylist() : null;
+                if (pl && pl.length) return finish(pl);
+                if (++tries > 30) return finish(null);
+                setTimeout(poll, 300);
+              })();
+            },
+            onError: function () { if (++tries > 30) finish(null); }
+          }
+        });
+        setTimeout(function () { finish(null); }, 15000);
       });
     };
+    var refreshBtns = all(".yt-refresh");
+    var refreshSongs = function () {
+      var list = ytList || (STATIONS[current] && STATIONS[current].youtube) || LBMM_PLAYLIST_ID;
+      refreshBtns.forEach(function (b) { b.disabled = true; b.classList.add("is-busy"); });
+      if (songsStatus) songsStatus.textContent = "Checking YouTube for changes…";
+      readPlaylist(list, function (ids) {
+        refreshBtns.forEach(function (b) { b.disabled = false; b.classList.remove("is-busy"); });
+        if (!ids) { if (songsStatus) songsStatus.textContent = "Couldn't reach YouTube. Try again in a moment."; return; }
+        var before = listIds.length;
+        songsList.removeAttribute("data-list");
+        buildSongs(list, ids);
+        if (songsStatus) {
+          var diff = ids.length - before;
+          songsStatus.textContent = "Up to date: " + ids.length + " songs" +
+            (diff > 0 ? " (" + diff + " new)" : diff < 0 ? " (" + (-diff) + " fewer)" : "") + ".";
+        }
+        if (songsList.hidden) songsBtn.click();
+      });
+    };
+    refreshBtns.forEach(function (b) { b.addEventListener("click", refreshSongs); });
     // "From the top": play the playlist from its first track
     all(".yt-top").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -992,6 +1126,7 @@
               setNow("Press play");
               try { e.target.setLoop(true); } catch (err) {}  // radio keeps going past the last song
               var pl = e.target.getPlaylist ? e.target.getPlaylist() : null;
+              if (pl && pl.length) buildSongs(list, pl);   // show the playlist as YouTube has it now
               if (pendingSong) {
                 var ps = pendingSong; pendingSong = null;
                 playSong(ps.id, ps.i);
