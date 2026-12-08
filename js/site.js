@@ -120,17 +120,25 @@
   var dialog = document.getElementById("reel-dialog");
   if (dialog) {
     var reel = dialog.querySelector("video");
+    var openReel = function () {
+      if (dialog.open) return;
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open", "");
+      reel.play().catch(function () {});  // browsers may wait for a tap before playing with sound
+    };
     document.querySelectorAll("[data-open-reel]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        if (typeof dialog.showModal === "function") dialog.showModal();
-        else dialog.setAttribute("open", "");
-        reel.play().catch(function () {});
-      });
+      btn.addEventListener("click", openReel);
     });
+    // shareable link: longbeachmusicmuseum.org/#reel opens the site with the reel up
+    if (location.hash === "#reel") openReel();
+    window.addEventListener("hashchange", function () { if (location.hash === "#reel") openReel(); });
     var closeReel = function () { reel.pause(); if (dialog.open) dialog.close(); };
     dialog.querySelector("[data-close-reel]").addEventListener("click", closeReel);
     dialog.addEventListener("click", function (e) { if (e.target === dialog) closeReel(); });
-    dialog.addEventListener("close", function () { reel.pause(); });
+    dialog.addEventListener("close", function () {
+      reel.pause();
+      if (location.hash === "#reel") history.replaceState(null, "", location.pathname + location.search);
+    });
   }
 
   /* ---------- Artist slider ---------- */
