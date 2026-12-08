@@ -367,7 +367,10 @@ section { position: relative; padding: clamp(72px, 11vw, 160px) 0; }
 
 /* ---------- Contact ---------- */
 .contact-email {
-  display: inline-block; font-size: clamp(1.6rem, 5.2vw, 4.6rem); text-decoration: none;
+  display: inline-block; text-decoration: none;
+  /* never larger than one line of the page width (the address is about 14.2em wide) */
+  font-size: min(clamp(1.6rem, 5.2vw, 4.6rem), calc((100vw - 2 * var(--gutter)) / 14.8));
+  white-space: nowrap;
   margin-bottom: clamp(40px, 6vw, 72px); word-break: break-word;
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 4px no-repeat;
   transition: background-size .4s var(--ease), color .3s; padding-bottom: 8px;
