@@ -225,12 +225,8 @@ section { position: relative; padding: clamp(72px, 11vw, 160px) 0; }
 .mission .mega { color: var(--ink); }
 .fill-text {
   display: block;
-  background: url("../assets/img/space-crowd-1600.jpg") center 40% / cover, var(--blue);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  -webkit-text-stroke: 1px rgba(0,0,0,.08);
-  animation: pan 22s ease-in-out infinite alternate;
+  color: var(--blue);
 }
-@keyframes pan { from { background-position: 20% 30%; } to { background-position: 80% 60%; } }
 .mission-grid { display: grid; gap: 24px 64px; grid-template-columns: 1.1fr 1fr; margin-top: clamp(24px, 4vw, 56px); }
 .mission-grid strong { color: var(--red); }
 @media (max-width: 800px) { .mission-grid { grid-template-columns: 1fr; } }
@@ -492,7 +488,7 @@ section { position: relative; padding: clamp(72px, 11vw, 160px) 0; }
 }
 @media (max-width: 899px) {
   .mission-top { grid-template-columns: 1fr; }
-  .mission-logo { order: -1; justify-self: start; max-width: 300px; margin-bottom: 8px; }
+  .mission-logo { order: -1; justify-self: start; max-width: 300px; margin-bottom: 20px; }
 }
 
 /* ---------- Waves at the top of dark panels ---------- */
