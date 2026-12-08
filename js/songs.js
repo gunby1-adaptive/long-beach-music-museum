@@ -10,7 +10,10 @@ window.LBMM_SONGS = {
   {
    "id": "XeIQtJiucK0",
    "a": "WAR",
-   "t": "Galaxy"
+   "t": "Galaxy",
+   "also": [
+    "zLydq310_C4"
+   ]
   },
   {
    "id": "i7gC5-82Cl8",
@@ -39,7 +42,7 @@ window.LBMM_SONGS = {
   },
   {
    "id": "B0ERxfxD4eA",
-   "a": "",
+   "a": "Professor Longhair",
    "t": "Tell Me Pretty Baby (Live)"
   },
   {
@@ -441,11 +444,6 @@ window.LBMM_SONGS = {
    "id": "U-OhVdbjA14",
    "a": "Natural Hi-Fi featuring Michael Cook",
    "t": "Intuition"
-  },
-  {
-   "id": "zLydq310_C4",
-   "a": "WAR",
-   "t": "Galaxy"
   },
   {
    "id": "fD7UP_gCW_g",

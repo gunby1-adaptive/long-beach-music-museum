@@ -77,8 +77,8 @@
           <button type="button" role="radio" aria-checked="false" data-station="kkjz"><b>KJazz</b><small>88.1 · Jazz and blues</small></button>
           <button type="button" role="radio" aria-checked="false" data-station="klbp"><b>KLBP</b><small>99.1 · Long Beach Public Radio</small></button>
           <button type="button" role="radio" aria-checked="false" data-station="lbmm"><b>LBMM</b><small>Long Beach artists playlist</small></button>
-          <!-- Second LBMM channel: shows once its playlist ID is set in js/site.js -->
-          <button type="button" role="radio" aria-checked="false" data-station="lbmm2" hidden><b>LBMM 2</b><small>Second playlist</small></button>
+          <!-- KLBM, the museum's second station: shows once its playlist ID is set in js/site.js -->
+          <button type="button" role="radio" aria-checked="false" data-station="klbm" hidden><b>KLBM</b><small>The museum's second station</small></button>
         </div>
         <div class="tuner-bar">
           <button class="tuner-play" type="button" aria-pressed="false" aria-label="Play">
@@ -497,7 +497,10 @@
             <button type="button" class="yt-dock-next" aria-label="Next track" disabled>⏭</button>
           </div>
         </div>
-        <button type="button" class="yt-songs-toggle" aria-expanded="false" aria-controls="yt-songs">Songs <span aria-hidden="true">▾</span></button>
+        <div class="yt-songs-row">
+          <button type="button" class="yt-songs-toggle" aria-expanded="false" aria-controls="yt-songs">Songs <span aria-hidden="true">▾</span></button>
+          <button type="button" class="yt-top" aria-label="Start the playlist from the top"><span aria-hidden="true">⤒</span> From the top</button>
+        </div>
         <ol class="yt-songs" id="yt-songs" hidden></ol>
       </div>
     </div>

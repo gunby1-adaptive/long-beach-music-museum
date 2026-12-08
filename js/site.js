@@ -674,9 +674,10 @@
   // Paste the LBMM YouTube playlist ID here (the part after "list=" in its URL).
   // Edit the playlist on YouTube, not here: the player always plays its current saved order.
   var LBMM_PLAYLIST_ID = "PLXQeJm9ZPN7A";
-  // Second LBMM channel: paste its playlist ID here and its preset button appears.
-  // Also add the ID to CHANNELS in tools/refresh-songs.py and run it, so its Songs list fills in.
-  var LBMM2_PLAYLIST_ID = "";
+  // KLBM, the museum's second station (not live yet): paste its playlist ID here and
+  // its preset button appears. Also add the ID to CHANNELS in tools/refresh-songs.py
+  // and run it, so its Songs list fills in.
+  var KLBM_PLAYLIST_ID = "";
   var STATIONS = {
     kkjz: { name: "KJazz 88.1", short: "KJazz", needle: 6.5, site: "https://kkjz.org",
             stream: "https://streaming.live365.com/a49833" },
@@ -684,10 +685,10 @@
             stream: "https://ice5.securenetsystems.net/KLBP" },
     lbmm: { name: "LBMM Radio: Long Beach artists", short: "LBMM", needle: 93, site: "",
             youtube: LBMM_PLAYLIST_ID },
-    lbmm2: { name: "LBMM Radio 2", short: "LBMM 2", needle: 97, site: "",
-            youtube: LBMM2_PLAYLIST_ID }
+    klbm: { name: "KLBM: the museum's second station", short: "KLBM", needle: 97, site: "",
+            youtube: KLBM_PLAYLIST_ID }
   };
-  if (!LBMM2_PLAYLIST_ID) delete STATIONS.lbmm2;
+  if (!KLBM_PLAYLIST_ID) delete STATIONS.klbm;
   else STATIONS.lbmm.needle = 85;
 
   var radioWrap = document.querySelector("[data-radio]");
@@ -784,7 +785,7 @@
       if (!songsList) return;
       var hit = null;
       Array.prototype.forEach.call(songsList.querySelectorAll("button"), function (b) {
-        var on = b.getAttribute("data-id") === vid;
+        var on = b.getAttribute("data-id") === vid || (" " + (b.getAttribute("data-also") || "") + " ").indexOf(" " + vid + " ") >= 0;
         b.setAttribute("aria-current", String(on));
         if (on) hit = b;
       });
@@ -797,7 +798,8 @@
       if (!ytReady) { pendingSong = { id: vid, i: idx }; return; }
       var pl = ytPlayer.getPlaylist ? ytPlayer.getPlaylist() : null;
       var at = pl ? pl.indexOf(vid) : -1;
-      ytPlayer.playVideoAt(at >= 0 ? at : idx);
+      if (at >= 0) ytPlayer.playVideoAt(at);
+      else if (idx != null) ytPlayer.playVideoAt(idx);
     };
     var buildSongs = function (list) {
       if (!songsList) return;
@@ -812,6 +814,7 @@
         var b = document.createElement("button");
         b.type = "button";
         b.setAttribute("data-id", sg.id);
+        if (sg.also) b.setAttribute("data-also", sg.also.join(" "));
         var span = document.createElement("span");
         var t = document.createElement("b"); t.textContent = sg.t; span.appendChild(t);
         if (sg.a) { span.appendChild(document.createTextNode(" ")); var a = document.createElement("small"); a.textContent = sg.a; span.appendChild(a); }
@@ -821,6 +824,13 @@
         songsList.appendChild(li);
       });
     };
+    // "From the top": play the playlist from its first track
+    all(".yt-top").forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (ytReady) ytPlayer.playVideoAt(0);
+        else pendingSong = { id: null, i: 0 };
+      });
+    });
     if (songsBtn) songsBtn.addEventListener("click", function () {
       var open = songsList.hidden;
       songsList.hidden = !open;

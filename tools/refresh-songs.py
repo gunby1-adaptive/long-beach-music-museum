@@ -21,7 +21,7 @@ from pathlib import Path
 
 CHANNELS = [
     "PLXQeJm9ZPN7A",   # LBMM Radio
-    # "PL...",         # second LBMM channel goes here
+    # "PL...",         # KLBM, the museum's second station: add its playlist ID here
 ]
 
 OUT = Path(__file__).resolve().parent.parent / "js" / "songs.js"
@@ -41,12 +41,18 @@ ARTIST_ALIASES = {
 # Per-video fixes for titles the rules above can't sort out: video ID -> (artist, song).
 # Use None for the artist to leave it blank when we don't know it yet.
 FIXES = {
-    "B0ERxfxD4eA": (None, "Tell Me Pretty Baby (Live)"),   # uploader name is not the artist: check with Paul
+    "B0ERxfxD4eA": ("Professor Longhair", "Tell Me Pretty Baby (Live)"),
     "jTuNUZEFBJk": ("Marilyn Horne", "Carmen"),
     "il6j7g6KuBs": ("WAR", "River Niger"),
     "ERJYiK02t-A": ("Mike Cook featuring Harold Ray Brown", "Feeling Allright"),
     "x3qGq9Fq16o": ("Mike Cook", "In Tha Rain"),
     "U-OhVdbjA14": ("Natural Hi-Fi featuring Michael Cook", "Intuition"),
+}
+
+# Songs that are in a playlist more than once but should be listed once:
+# hidden video ID -> the video ID that stays on the list. Both still play.
+SAME_SONG = {
+    "zLydq310_C4": "XeIQtJiucK0",   # WAR "Galaxy": list the short version (4:48), not the 7:26 one
 }
 
 # Bits of YouTube titles that are noise on a radio song list
@@ -146,6 +152,11 @@ def main():
                 fa, song = FIXES[vid]
                 artist = fa or ""
             items.append({"id": vid, "a": artist, "t": song})
+        keep = {it["id"]: it for it in items}
+        for hide, show in SAME_SONG.items():
+            if hide in keep and show in keep:
+                keep[show].setdefault("also", []).append(hide)
+        items = [it for it in items if not (it["id"] in SAME_SONG and SAME_SONG[it["id"]] in keep)]
         if len(items) >= 100:
             print(f"Note: {list_id} shows 100+ videos; only the first 100 were read.")
         data[list_id] = items

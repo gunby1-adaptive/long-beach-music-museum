@@ -699,14 +699,18 @@ section { position: relative; padding: clamp(72px, 11vw, 160px) 0; }
 .yt-dock-btns { display: flex; gap: 4px; flex: none; }
 
 /* Songs list under the player: closed by default, tap a song to jump to it */
-.yt-songs-toggle {
-  display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 40px;
-  border: 0; border-top: 1px solid rgba(255,255,255,.1); background: #0b0b0f; color: var(--gold);
+.yt-songs-row { display: flex; border-top: 1px solid rgba(255,255,255,.1); }
+.yt-songs-toggle, .yt-top {
+  display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1; min-height: 44px;
+  border: 0; background: #0b0b0f; color: var(--gold);
   font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; cursor: pointer;
 }
 .yt-songs-toggle span { transition: transform .2s; }
 .yt-songs-toggle[aria-expanded="true"] span { transform: rotate(180deg); }
-.yt-songs-toggle:hover, .yt-songs-toggle:focus-visible { background: #16161d; }
+.yt-top { border-left: 1px solid rgba(255,255,255,.1); }
+.yt-songs-toggle[hidden] + .yt-top { border-left: 0; }
+.yt-songs-toggle[hidden] { display: none; }
+.yt-songs-toggle:hover, .yt-songs-toggle:focus-visible, .yt-top:hover, .yt-top:focus-visible { background: #16161d; }
 .yt-songs { list-style: none; margin: 0; padding: 4px 0; max-height: 320px; overflow-y: auto; overscroll-behavior: contain; background: #0b0b0f; counter-reset: song; }
 .yt-songs[hidden] { display: none; }
 .yt-songs button {
