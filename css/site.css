@@ -712,13 +712,30 @@ section { position: relative; padding: clamp(72px, 11vw, 160px) 0; }
 .yt-songs-toggle:hover, .yt-songs-toggle:focus-visible, .yt-top:hover, .yt-top:focus-visible { background: #16161d; }
 .yt-songs { list-style: none; margin: 0; padding: 4px 0; max-height: 320px; overflow-y: auto; overscroll-behavior: contain; background: #0b0b0f; counter-reset: song; }
 .yt-songs[hidden] { display: none; }
-.yt-songs button {
-  display: grid; grid-template-columns: 2.2em 1fr; align-items: baseline; gap: 4px; width: 100%;
+.yt-songs li { display: flex; align-items: center; }
+.yt-songs .song-play {
+  flex: 1; min-width: 0; display: grid; grid-template-columns: 2.2em 1fr; align-items: baseline; gap: 4px; width: 100%;
   padding: 8px 12px; border: 0; background: none; color: rgba(255,255,255,.85); text-align: left; cursor: pointer;
   font-size: .82rem; line-height: 1.3;
 }
-.yt-songs button::before { counter-increment: song; content: counter(song); color: rgba(255,255,255,.4); font-size: .72rem; font-variant-numeric: tabular-nums; }
-.yt-songs button:hover, .yt-songs button:focus-visible { background: rgba(255,255,255,.07); }
+.yt-songs .song-play::before { counter-increment: song; content: counter(song); color: rgba(255,255,255,.4); font-size: .72rem; font-variant-numeric: tabular-nums; }
+.yt-songs .song-play:hover, .yt-songs .song-play:focus-visible { background: rgba(255,255,255,.07); }
+/* on/off switch for each song */
+.song-switch {
+  flex: none; position: relative; width: 40px; height: 22px; margin: 0 12px 0 6px; padding: 0;
+  border: 0; border-radius: 999px; background: var(--red); cursor: pointer; transition: background .2s;
+}
+.song-switch::after {
+  content: ""; position: absolute; top: 3px; left: 21px; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; transition: left .2s;
+}
+.song-switch[aria-checked="false"] { background: rgba(255,255,255,.18); }
+.song-switch[aria-checked="false"]::after { left: 3px; }
+.song-switch:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.yt-songs li.is-off .song-play { opacity: .4; }
+.yt-songs-tools { justify-content: space-between; gap: 8px; padding: 4px 12px 8px; font-size: .72rem; color: rgba(255,255,255,.55); }
+.song-all-on { border: 1px solid rgba(255,255,255,.25); border-radius: 999px; background: none; color: var(--gold); font-size: .68rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; padding: 4px 10px; cursor: pointer; }
+.song-all-on:hover, .song-all-on:focus-visible { background: rgba(255,255,255,.08); }
 .yt-songs b { font-weight: 700; color: #fff; }
 .yt-songs small { color: rgba(255,255,255,.55); font-size: .74rem; }
 .yt-songs [aria-current="true"] { background: rgba(177,39,52,.35); }

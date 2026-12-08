@@ -781,10 +781,41 @@
     /* Songs list: the saved titles from js/songs.js, matched to the player by video ID
        so it stays right even if the playlist order changes before the list is refreshed. */
     var pendingSong = null;
+    /* Each song has an on/off switch, saved in this browser per playlist.
+       Songs switched off are skipped. Picking a song from the list plays it and switches it back on. */
+    var OFF_KEY = "lbmm-songs-off:";
+    var offSongs = {}, songOf = {}, songCount = 0, skipDir = 1, chosenVid = null, skipping = null;
+    var readOff = function (list) {
+      offSongs = {};
+      try { (JSON.parse(localStorage.getItem(OFF_KEY + list) || "[]")).forEach(function (id) { offSongs[id] = true; }); } catch (err) {}
+    };
+    var saveOff = function () {
+      try { localStorage.setItem(OFF_KEY + ytList, JSON.stringify(Object.keys(offSongs))); } catch (err) {}
+    };
+    var isOff = function (vid) { var id = songOf[vid]; return !!(id && offSongs[id]); };
+    var allOff = function () { return songCount > 0 && Object.keys(offSongs).length >= songCount; };
+    var setSwitch = function (id, on) {
+      if (on) delete offSongs[id]; else offSongs[id] = true;
+      saveOff();
+      var row = songsList && songsList.querySelector('li[data-id="' + id + '"]');
+      if (row) {
+        row.classList.toggle("is-off", !on);
+        row.querySelector(".song-switch").setAttribute("aria-checked", String(on));
+      }
+    };
+    // when a switched-off song comes up, move on in the direction the listener was going
+    var skipIfOff = function () {
+      if (!ytReady || allOff()) return;
+      var d = ytPlayer.getVideoData ? ytPlayer.getVideoData() : null;
+      var vid = d && d.video_id;
+      if (!vid || vid === chosenVid || !isOff(vid) || skipping === vid) return;
+      skipping = vid;
+      if (skipDir < 0) ytPlayer.previousVideo(); else ytPlayer.nextVideo();
+    };
     var markSong = function (vid) {
       if (!songsList) return;
       var hit = null;
-      Array.prototype.forEach.call(songsList.querySelectorAll("button"), function (b) {
+      Array.prototype.forEach.call(songsList.querySelectorAll(".song-play"), function (b) {
         var on = b.getAttribute("data-id") === vid || (" " + (b.getAttribute("data-also") || "") + " ").indexOf(" " + vid + " ") >= 0;
         b.setAttribute("aria-current", String(on));
         if (on) hit = b;
@@ -795,6 +826,8 @@
       }
     };
     var playSong = function (vid, idx) {
+      if (vid) { chosenVid = vid; if (offSongs[vid]) setSwitch(vid, true); }
+      skipDir = 1;
       if (!ytReady) { pendingSong = { id: vid, i: idx }; return; }
       var pl = ytPlayer.getPlaylist ? ytPlayer.getPlaylist() : null;
       var at = pl ? pl.indexOf(vid) : -1;
@@ -809,10 +842,25 @@
       if (songsList.getAttribute("data-list") === list) return;
       songsList.setAttribute("data-list", list);
       songsList.innerHTML = "";
+      readOff(list);
+      songOf = {}; songCount = songs.length;
+      var tools = document.createElement("li");
+      tools.className = "yt-songs-tools";
+      var hint = document.createElement("span");
+      hint.textContent = "Switch a song off to skip it.";
+      var allOn = document.createElement("button");
+      allOn.type = "button"; allOn.className = "song-all-on"; allOn.textContent = "All on";
+      allOn.addEventListener("click", function () { songs.forEach(function (sg) { setSwitch(sg.id, true); }); });
+      tools.appendChild(hint); tools.appendChild(allOn);
+      songsList.appendChild(tools);
       songs.forEach(function (sg, i) {
+        songOf[sg.id] = sg.id;
+        (sg.also || []).forEach(function (v) { songOf[v] = sg.id; });
         var li = document.createElement("li");
+        li.setAttribute("data-id", sg.id);
         var b = document.createElement("button");
         b.type = "button";
+        b.className = "song-play";
         b.setAttribute("data-id", sg.id);
         if (sg.also) b.setAttribute("data-also", sg.also.join(" "));
         var span = document.createElement("span");
@@ -820,13 +868,28 @@
         if (sg.a) { span.appendChild(document.createTextNode(" ")); var a = document.createElement("small"); a.textContent = sg.a; span.appendChild(a); }
         b.appendChild(span);
         b.addEventListener("click", function () { playSong(sg.id, i); });
+        var sw = document.createElement("button");
+        sw.type = "button";
+        sw.className = "song-switch";
+        sw.setAttribute("role", "switch");
+        sw.setAttribute("aria-label", "Play " + sg.t + (sg.a ? " by " + sg.a : ""));
+        sw.addEventListener("click", function () {
+          var on = !!offSongs[sg.id];
+          setSwitch(sg.id, on);
+          // switching off the song that's playing moves on to the next one
+          if (!on && ytReady && songOf[(ytPlayer.getVideoData() || {}).video_id] === sg.id) { chosenVid = null; skipDir = 1; skipIfOff(); }
+        });
         li.appendChild(b);
+        li.appendChild(sw);
         songsList.appendChild(li);
+        li.classList.toggle("is-off", !!offSongs[sg.id]);
+        sw.setAttribute("aria-checked", String(!offSongs[sg.id]));
       });
     };
     // "From the top": play the playlist from its first track
     all(".yt-top").forEach(function (b) {
       b.addEventListener("click", function () {
+        chosenVid = null; skipDir = 1;
         if (ytReady) ytPlayer.playVideoAt(0);
         else pendingSong = { id: null, i: 0 };
       });
@@ -864,12 +927,17 @@
               try { e.target.getIframe().title = "LBMM Radio playlist"; } catch (err) {}
               setDockBtns(true); setToggle(false);
               setNow("Press play");
+              try { e.target.setLoop(true); } catch (err) {}  // radio keeps going past the last song
               var pl = e.target.getPlaylist ? e.target.getPlaylist() : null;
               if (pendingSong) {
                 var ps = pendingSong; pendingSong = null;
                 playSong(ps.id, ps.i);
               } else if (!spot && pl && pl.length > 1) {
-                e.target.playVideoAt(Math.floor(Math.random() * pl.length));  // first visit: random start
+                // first visit: random start, among the songs that are switched on
+                var onIdx = [];
+                pl.forEach(function (v, k) { if (!isOff(v)) onIdx.push(k); });
+                if (!onIdx.length) onIdx = pl.map(function (v, k) { return k; });
+                e.target.playVideoAt(onIdx[Math.floor(Math.random() * onIdx.length)]);
               } else {
                 e.target.playVideo();
               }
@@ -878,6 +946,12 @@
               if (session !== ytSession) return;
               setToggle(e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING);
               showTitle();
+              if (e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING || e.data === -1) {
+                var cur = (e.target.getVideoData() || {}).video_id;
+                if (cur && cur !== chosenVid && !isOff(cur)) { skipping = null; skipDir = 1; }
+                if (cur !== chosenVid && chosenVid && e.data === YT.PlayerState.PLAYING) chosenVid = null;
+                skipIfOff();
+              }
               if (e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.PAUSED) saveSpot();
             },
             onError: function () {
@@ -894,8 +968,8 @@
       if (ytPlayer) { try { ytPlayer.destroy(); } catch (err) {} }
       ytPlayer = null; ytReady = false; ytList = "";
     };
-    all(".yt-dock-prev").forEach(function (b) { b.addEventListener("click", function () { if (ytReady) ytPlayer.previousVideo(); }); });
-    all(".yt-dock-next").forEach(function (b) { b.addEventListener("click", function () { if (ytReady) ytPlayer.nextVideo(); }); });
+    all(".yt-dock-prev").forEach(function (b) { b.addEventListener("click", function () { if (ytReady) { chosenVid = null; skipping = null; skipDir = -1; ytPlayer.previousVideo(); } }); });
+    all(".yt-dock-next").forEach(function (b) { b.addEventListener("click", function () { if (ytReady) { chosenVid = null; skipping = null; skipDir = 1; ytPlayer.nextVideo(); } }); });
     dockToggles.forEach(function (b) {
       b.addEventListener("click", function () {
         if (!ytReady) return;
