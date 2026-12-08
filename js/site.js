@@ -698,9 +698,33 @@
     var linkEl = tuner.querySelector(".tuner-link");
     var dock = document.querySelector(".yt-dock");
     var dockFrame = dock && dock.querySelector(".yt-dock-frame");
-    var dockNow = dock && dock.querySelector(".yt-dock-now");
-    var dockBtns = dock ? Array.prototype.slice.call(dock.querySelectorAll(".yt-dock-btns button")) : [];
-    var dockToggle = dock && dock.querySelector(".yt-dock-toggle");
+    var all = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
+    var mini = document.querySelector(".yt-mini");
+    var dockNows = all(".yt-dock-now");
+    var dockBtns = all(".yt-dock-btns button");
+    var dockToggles = all(".yt-dock-toggle");
+    var setNow = function (txt) { dockNows.forEach(function (n) { n.textContent = txt; }); };
+
+    // Remember where the listener left off; first visit starts somewhere random.
+    var YT_KEY = "lbmm-yt-spot";
+    var readSpot = function () { try { return JSON.parse(localStorage.getItem(YT_KEY) || "null"); } catch (err) { return null; } };
+    var saveSpot = function () {
+      if (!ytReady || !ytPlayer || !ytPlayer.getPlaylistIndex) return;
+      try {
+        var i = ytPlayer.getPlaylistIndex(), t = ytPlayer.getCurrentTime ? ytPlayer.getCurrentTime() : 0;
+        var pl = ytPlayer.getPlaylist ? ytPlayer.getPlaylist() : null;
+        if (i >= 0) localStorage.setItem(YT_KEY, JSON.stringify({ i: i, t: Math.floor(t || 0), n: pl ? pl.length : 0 }));
+      } catch (err) {}
+    };
+    setInterval(function () { if (ytPlayer && current === "lbmm" && playing) saveSpot(); }, 5000);
+    window.addEventListener("pagehide", saveSpot);
+
+    // The slim bar shows while LBMM plays and the footer player is off screen.
+    var dockInView = false;
+    var updateMini = function () { if (mini) mini.hidden = !(current === "lbmm" && playing && !dockInView); };
+    if (dock && "IntersectionObserver" in window) {
+      new IntersectionObserver(function (en) { dockInView = en[0].isIntersecting; updateMini(); }, { threshold: 0.35 }).observe(dock);
+    }
 
     /* LBMM playlist via the YouTube IFrame Player API (loaded only when LBMM is picked).
        Plays in saved order from track 1, shows the current title, skips any video that won't embed. */
@@ -723,41 +747,52 @@
     };
     var setDockBtns = function (on) { dockBtns.forEach(function (b) { b.disabled = !on; }); };
     var setToggle = function (isPlaying) {
-      if (!dockToggle) return;
-      dockToggle.textContent = isPlaying ? "❚❚" : "▶";
-      dockToggle.setAttribute("aria-label", isPlaying ? "Pause" : "Play");
+      dockToggles.forEach(function (b) {
+        b.textContent = isPlaying ? "❚❚" : "▶";
+        b.setAttribute("aria-label", isPlaying ? "Pause" : "Play");
+      });
     };
     var showTitle = function () {
       var d = ytPlayer && ytPlayer.getVideoData ? ytPlayer.getVideoData() : null;
       if (!d || !d.title) return;
-      dockNow.textContent = d.title;
+      setNow(d.title);
       if (current === "lbmm" && playing) nowEl.textContent = "Now playing: " + d.title;
     };
     var startYT = function (list) {
       var mount = document.createElement("div");
       dockFrame.appendChild(mount);
-      dockNow.textContent = "Loading the playlist…";
+      setNow("Loading the playlist…");
       setDockBtns(false); setToggle(true);
       var session = ytSession;
+      var spot = readSpot();
+      // resume the saved spot, or pick a random track when we know the playlist size
+      var startAt = spot ? spot.i + 1 : 0;  // the embed's index setting counts from 1
+      var startSec = spot ? spot.t : 0;
       loadYT(function () {
         if (session !== ytSession) return; // stopped or switched before the API arrived
         ytPlayer = new YT.Player(mount, {
           host: "https://www.youtube-nocookie.com",
           width: "100%", height: "100%",
-          playerVars: { listType: "playlist", list: list, index: 0, autoplay: 1, rel: 0, playsinline: 1 },
+          playerVars: { listType: "playlist", list: list, index: startAt || 0, start: startSec || 0, autoplay: 1, rel: 0, playsinline: 1 },
           events: {
             onReady: function (e) {
               if (session !== ytSession) return;
               ytReady = true;
               try { e.target.getIframe().title = "LBMM Radio playlist"; } catch (err) {}
               setDockBtns(true); setToggle(false);
-              dockNow.textContent = "Press play";
-              e.target.playVideo();
+              setNow("Press play");
+              var pl = e.target.getPlaylist ? e.target.getPlaylist() : null;
+              if (!spot && pl && pl.length > 1) {
+                e.target.playVideoAt(Math.floor(Math.random() * pl.length));  // first visit: random start
+              } else {
+                e.target.playVideo();
+              }
             },
             onStateChange: function (e) {
               if (session !== ytSession) return;
               setToggle(e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING);
               showTitle();
+              if (e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.PAUSED) saveSpot();
             },
             onError: function () {
               // 2, 5, 100, 101, 150, 153: move on to the next track
@@ -768,18 +803,19 @@
       });
     };
     var stopYT = function () {
+      saveSpot();
       ytSession++;
       if (ytPlayer) { try { ytPlayer.destroy(); } catch (err) {} }
       ytPlayer = null; ytReady = false;
     };
-    if (dock) {
-      dock.querySelector(".yt-dock-prev").addEventListener("click", function () { if (ytReady) ytPlayer.previousVideo(); });
-      dock.querySelector(".yt-dock-next").addEventListener("click", function () { if (ytReady) ytPlayer.nextVideo(); });
-      dockToggle.addEventListener("click", function () {
+    all(".yt-dock-prev").forEach(function (b) { b.addEventListener("click", function () { if (ytReady) ytPlayer.previousVideo(); }); });
+    all(".yt-dock-next").forEach(function (b) { b.addEventListener("click", function () { if (ytReady) ytPlayer.nextVideo(); }); });
+    dockToggles.forEach(function (b) {
+      b.addEventListener("click", function () {
         if (!ytReady) return;
         if (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) ytPlayer.pauseVideo(); else ytPlayer.playVideo();
       });
-    }
+    });
 
     var current = "kkjz", playing = false;
     try { var saved = localStorage.getItem("lbmm-station"); if (STATIONS[saved]) current = saved; } catch (err) {}
@@ -834,6 +870,7 @@
       radio.pause(); radio.removeAttribute("src"); radio.load();
       if (dock) { stopYT(); dock.hidden = true; dockFrame.innerHTML = ""; }
       playing = false; playBtn.classList.remove("loading");
+      updateMini(); layoutPanels();
     };
     var play = function () {
       var st = STATIONS[current];
@@ -849,6 +886,7 @@
         dock.hidden = false;
         playing = true;
         startYT(st.youtube);
+        updateMini(); layoutPanels();
       }
       render();
     };
@@ -887,7 +925,7 @@
       var nx = presets[(i + (e.key === "ArrowRight" ? 1 : presets.length - 1)) % presets.length];
       nx.focus(); nx.click();
     });
-    if (dock) dock.querySelector(".yt-dock-stop").addEventListener("click", function () { stopAll(); render(); });
+    all(".yt-dock-stop").forEach(function (b) { b.addEventListener("click", function () { stopAll(); render(); }); });
 
     radio.addEventListener("playing", function () { playBtn.classList.remove("loading"); });
     radio.addEventListener("error", function () {

@@ -482,24 +482,37 @@
         <p>© <span data-year>2026</span> Long Beach Music Museum</p>
         <a class="to-top" href="#top">Back to top ↑</a>
       </div>
+      <!-- LBMM Radio video player. It lives at the very bottom of the page, below the
+           copyright. While it plays, a slim control bar stays on screen instead. -->
+      <div class="yt-dock" id="lbmm-player" aria-label="LBMM Radio video player" hidden>
+        <div class="yt-dock-bar"><span>LBMM Radio</span><button type="button" class="yt-dock-stop" aria-label="Stop LBMM Radio">×</button></div>
+        <div class="yt-dock-frame"></div>
+        <div class="yt-dock-ctrl">
+          <p class="yt-dock-now" aria-live="polite">Loading the playlist…</p>
+          <div class="yt-dock-btns">
+            <button type="button" class="yt-dock-prev" aria-label="Previous track" disabled>⏮</button>
+            <button type="button" class="yt-dock-toggle" aria-label="Pause" disabled>❚❚</button>
+            <button type="button" class="yt-dock-next" aria-label="Next track" disabled>⏭</button>
+          </div>
+        </div>
+      </div>
     </div>
   </footer>
 
-  <!-- ============ LBMM RADIO VIDEO WINDOW ============
-       YouTube's terms need the player visible, so the LBMM playlist plays in this
-       small window (privacy-enhanced youtube-nocookie.com embed). -->
-  <aside class="yt-dock" aria-label="LBMM Radio video player" hidden>
-    <div class="yt-dock-bar"><span>LBMM Radio</span><button type="button" class="yt-dock-stop" aria-label="Stop LBMM Radio">×</button></div>
-    <div class="yt-dock-frame"></div>
-    <div class="yt-dock-ctrl">
-      <p class="yt-dock-now" aria-live="polite">Loading the playlist…</p>
-      <div class="yt-dock-btns">
-        <button type="button" class="yt-dock-prev" aria-label="Previous track" disabled>⏮</button>
-        <button type="button" class="yt-dock-toggle" aria-label="Pause" disabled>❚❚</button>
-        <button type="button" class="yt-dock-next" aria-label="Next track" disabled>⏭</button>
-      </div>
+
+  <!-- ============ LBMM RADIO MINI BAR ============
+       Slim controls pinned to the bottom while LBMM plays and the player is off screen. -->
+  <div class="yt-mini" role="region" aria-label="LBMM Radio controls" hidden>
+    <span class="yt-mini-tag">LBMM</span>
+    <p class="yt-mini-now yt-dock-now">Loading the playlist…</p>
+    <div class="yt-dock-btns">
+      <button type="button" class="yt-dock-prev" aria-label="Previous track" disabled>⏮</button>
+      <button type="button" class="yt-dock-toggle" aria-label="Pause" disabled>❚❚</button>
+      <button type="button" class="yt-dock-next" aria-label="Next track" disabled>⏭</button>
     </div>
-  </aside>
+    <a class="yt-mini-show" href="#lbmm-player" aria-label="Show the video">Video ↓</a>
+    <button type="button" class="yt-dock-stop" aria-label="Stop LBMM Radio">×</button>
+  </div>
 
   <!-- ============ REEL MODAL ============ -->
   <!-- Recommended: upload the full reel to YouTube or Vimeo (unlisted is fine) and swap the

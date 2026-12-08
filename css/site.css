@@ -684,13 +684,13 @@ section { position: relative; padding: clamp(72px, 11vw, 160px) 0; }
 
 /* LBMM playlist video window (YouTube needs the player visible) */
 .yt-dock {
-  position: fixed; z-index: 110; right: 16px; bottom: 16px; width: 356px;
+  width: 100%; max-width: 640px; margin: 6px auto 0;
   border-radius: 10px; overflow: hidden; background: #000;
-  box-shadow: 0 24px 60px rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.12); box-shadow: 0 18px 40px rgba(0,0,0,.45);
 }
 .yt-dock[hidden] { display: none; }
-.yt-dock-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 12px; background: var(--blue); font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
-.yt-dock-stop { width: 26px; height: 26px; border: 0; border-radius: 50%; background: rgba(0,0,0,.3); color: #fff; font-size: 18px; line-height: 1; }
+.yt-dock-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 12px; background: var(--blue); color: #fff; font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.yt-dock-stop { flex: none; width: 30px; height: 30px; border: 0; border-radius: 50%; background: rgba(0,0,0,.3); color: #fff; font-size: 18px; line-height: 1; }
 .yt-dock-frame { aspect-ratio: 16 / 9; }
 .yt-dock-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
 .yt-dock-ctrl { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; background: #0b0b0f; }
@@ -699,7 +699,26 @@ section { position: relative; padding: clamp(72px, 11vw, 160px) 0; }
 .yt-dock-btns button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); color: #fff; font-size: 15px; line-height: 1; cursor: pointer; }
 .yt-dock-btns button:hover:not(:disabled), .yt-dock-btns button:focus-visible { background: var(--red); }
 .yt-dock-btns button:disabled { opacity: .35; cursor: default; }
-@media (max-width: 760px) { .yt-dock { left: 12px; right: 12px; width: auto; bottom: 12px; } }
+
+/* Slim control bar pinned to the bottom while LBMM plays */
+.yt-mini {
+  position: fixed; z-index: 110; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  width: min(560px, calc(100% - 20px)); display: flex; align-items: center; gap: 8px;
+  padding: 4px 6px 4px 12px; border-radius: 999px; color: #fff;
+  background: rgba(12, 16, 40, .92); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border: 1px solid rgba(91,124,255,.45); box-shadow: 0 12px 30px rgba(0,0,0,.5);
+  animation: mini-in .3s var(--ease);
+}
+.yt-mini[hidden] { display: none; }
+@keyframes mini-in { from { opacity: 0; transform: translate(-50%, 20px); } }
+.yt-mini-tag { flex: none; font-family: var(--font-display); font-size: .9rem; letter-spacing: .05em; color: var(--gold); }
+.yt-mini .yt-dock-btns button { width: 38px; height: 38px; font-size: 13px; }
+.yt-mini-show { flex: none; font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--blue-light); text-decoration: none; padding: 0 4px; }
+@media (max-width: 480px) {
+  .yt-mini { gap: 4px; padding-left: 10px; }
+  .yt-mini-tag { display: none; }
+  .yt-mini .yt-dock-btns button { width: 34px; height: 34px; }
+}
 
 /* ---------- Poster rows: JS drives the motion so they can be dragged ---------- */
 .poster-row { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
