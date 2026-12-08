@@ -693,6 +693,12 @@ section { position: relative; padding: clamp(72px, 11vw, 160px) 0; }
 .yt-dock-stop { width: 26px; height: 26px; border: 0; border-radius: 50%; background: rgba(0,0,0,.3); color: #fff; font-size: 18px; line-height: 1; }
 .yt-dock-frame { aspect-ratio: 16 / 9; }
 .yt-dock-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+.yt-dock-ctrl { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; background: #0b0b0f; }
+.yt-dock-now { flex: 1; min-width: 0; margin: 0; font-size: .78rem; line-height: 1.3; color: rgba(255,255,255,.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.yt-dock-btns { display: flex; gap: 4px; flex: none; }
+.yt-dock-btns button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); color: #fff; font-size: 15px; line-height: 1; cursor: pointer; }
+.yt-dock-btns button:hover:not(:disabled), .yt-dock-btns button:focus-visible { background: var(--red); }
+.yt-dock-btns button:disabled { opacity: .35; cursor: default; }
 @media (max-width: 760px) { .yt-dock { left: 12px; right: 12px; width: auto; bottom: 12px; } }
 
 /* ---------- Poster rows: JS drives the motion so they can be dragged ---------- */

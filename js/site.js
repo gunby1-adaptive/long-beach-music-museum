@@ -672,7 +672,8 @@
      (YouTube requires the player to be visible).
      ========================================================= */
   // Paste the LBMM YouTube playlist ID here (the part after "list=" in its URL).
-  var LBMM_PLAYLIST_ID = "";
+  // Edit the playlist on YouTube, not here: the player always plays its current saved order.
+  var LBMM_PLAYLIST_ID = "PLXQeJm9ZPN7A";
   var STATIONS = {
     kkjz: { name: "KJazz 88.1", short: "KJazz", needle: 6.5, site: "https://kkjz.org",
             stream: "https://streaming.live365.com/a49833" },
@@ -697,6 +698,88 @@
     var linkEl = tuner.querySelector(".tuner-link");
     var dock = document.querySelector(".yt-dock");
     var dockFrame = dock && dock.querySelector(".yt-dock-frame");
+    var dockNow = dock && dock.querySelector(".yt-dock-now");
+    var dockBtns = dock ? Array.prototype.slice.call(dock.querySelectorAll(".yt-dock-btns button")) : [];
+    var dockToggle = dock && dock.querySelector(".yt-dock-toggle");
+
+    /* LBMM playlist via the YouTube IFrame Player API (loaded only when LBMM is picked).
+       Plays in saved order from track 1, shows the current title, skips any video that won't embed. */
+    var ytPlayer = null, ytReady = false, ytSession = 0, ytQueue = null;
+    var loadYT = function (cb) {
+      if (window.YT && window.YT.Player) return cb();
+      if (!ytQueue) {
+        ytQueue = [];
+        var prevReady = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = function () {
+          if (prevReady) prevReady();
+          var q = ytQueue; ytQueue = [];
+          q.forEach(function (f) { f(); });
+        };
+        var s = document.createElement("script");
+        s.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(s);
+      }
+      ytQueue.push(cb);
+    };
+    var setDockBtns = function (on) { dockBtns.forEach(function (b) { b.disabled = !on; }); };
+    var setToggle = function (isPlaying) {
+      if (!dockToggle) return;
+      dockToggle.textContent = isPlaying ? "❚❚" : "▶";
+      dockToggle.setAttribute("aria-label", isPlaying ? "Pause" : "Play");
+    };
+    var showTitle = function () {
+      var d = ytPlayer && ytPlayer.getVideoData ? ytPlayer.getVideoData() : null;
+      if (!d || !d.title) return;
+      dockNow.textContent = d.title;
+      if (current === "lbmm" && playing) nowEl.textContent = "Now playing: " + d.title;
+    };
+    var startYT = function (list) {
+      var mount = document.createElement("div");
+      dockFrame.appendChild(mount);
+      dockNow.textContent = "Loading the playlist…";
+      setDockBtns(false); setToggle(true);
+      var session = ytSession;
+      loadYT(function () {
+        if (session !== ytSession) return; // stopped or switched before the API arrived
+        ytPlayer = new YT.Player(mount, {
+          host: "https://www.youtube-nocookie.com",
+          width: "100%", height: "100%",
+          playerVars: { listType: "playlist", list: list, index: 0, autoplay: 1, rel: 0, playsinline: 1 },
+          events: {
+            onReady: function (e) {
+              if (session !== ytSession) return;
+              ytReady = true;
+              try { e.target.getIframe().title = "LBMM Radio playlist"; } catch (err) {}
+              setDockBtns(true); setToggle(false);
+              dockNow.textContent = "Press play";
+              e.target.playVideo();
+            },
+            onStateChange: function (e) {
+              if (session !== ytSession) return;
+              setToggle(e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING);
+              showTitle();
+            },
+            onError: function () {
+              // 2, 5, 100, 101, 150, 153: move on to the next track
+              if (session === ytSession && ytPlayer) ytPlayer.nextVideo();
+            }
+          }
+        });
+      });
+    };
+    var stopYT = function () {
+      ytSession++;
+      if (ytPlayer) { try { ytPlayer.destroy(); } catch (err) {} }
+      ytPlayer = null; ytReady = false;
+    };
+    if (dock) {
+      dock.querySelector(".yt-dock-prev").addEventListener("click", function () { if (ytReady) ytPlayer.previousVideo(); });
+      dock.querySelector(".yt-dock-next").addEventListener("click", function () { if (ytReady) ytPlayer.nextVideo(); });
+      dockToggle.addEventListener("click", function () {
+        if (!ytReady) return;
+        if (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) ytPlayer.pauseVideo(); else ytPlayer.playVideo();
+      });
+    }
 
     var current = "kkjz", playing = false;
     try { var saved = localStorage.getItem("lbmm-station"); if (STATIONS[saved]) current = saved; } catch (err) {}
@@ -749,7 +832,7 @@
 
     var stopAll = function () {
       radio.pause(); radio.removeAttribute("src"); radio.load();
-      if (dock) { dock.hidden = true; dockFrame.innerHTML = ""; }
+      if (dock) { stopYT(); dock.hidden = true; dockFrame.innerHTML = ""; }
       playing = false; playBtn.classList.remove("loading");
     };
     var play = function () {
@@ -763,14 +846,9 @@
         playing = true;
         if (p && p.catch) p.catch(function () { playing = false; playBtn.classList.remove("loading"); render(); });
       } else if (st.youtube && dock) {
-        var f = document.createElement("iframe");
-        f.src = "https://www.youtube-nocookie.com/embed/videoseries?list=" + encodeURIComponent(st.youtube) + "&autoplay=1&rel=0";
-        f.title = "LBMM Radio playlist";
-        f.allow = "autoplay; encrypted-media; picture-in-picture";
-        f.allowFullscreen = true;
-        dockFrame.appendChild(f);
         dock.hidden = false;
         playing = true;
+        startYT(st.youtube);
       }
       render();
     };
