@@ -551,6 +551,13 @@
       this.loop = this.list.scrollWidth / 2 || 1;
     };
     names.measure();
+    // the row moves whenever it is on screen, whatever the soundwave is doing
+    names.visible = true;
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        names.visible = entries[entries.length - 1].isIntersecting;
+      }).observe(namesCol);
+    }
     if ("ResizeObserver" in window) {
       new ResizeObserver(function () { names.measure(); }).observe(document.querySelector(".hero-inner"));
     }
@@ -1308,7 +1315,7 @@
     audioLevel.update(t);
     posterRows.forEach(function (r) { r.step(dt); });
     for (var i = 0; i < waves.length; i++) if (waves[i].visible) waves[i].draw(t);
-    if (names && waves[0] && waves[0].visible) names.update(dt);
+    if (names && names.visible) names.update(dt);
     updatePanels();
     rafId = requestAnimationFrame(loop);
   }
