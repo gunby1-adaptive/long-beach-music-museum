@@ -743,11 +743,11 @@
      read. LBMM plays a YouTube playlist in a small visible window
      (YouTube requires the player to be visible).
      ========================================================= */
-  // Paste the LBMM YouTube playlist ID here (the part after "list=" in its URL).
+  // "LBMM Radio 2". Paste its YouTube playlist ID here (the part after "list=" in its URL).
   // Edit the playlist on YouTube, not here: the player always plays its current saved order.
   var LBMM_PLAYLIST_ID = "PLXQeJm9ZPN7A";
-  // The site's "LBMM Radio" station plays the newer playlist (titled "LBMM Radio 2" on YouTube).
-  // It sits first on the dial. The older playlist above shows on the site as "LBMM Radio 2".
+  // The "LBMM Radio" playlist. It sits first on the dial; the older playlist above is "LBMM Radio 2".
+  // The site and YouTube use the same names for both.
   // Also listed in CHANNELS in tools/refresh-songs.py, so its Songs list fills in.
   var LBMM2_PLAYLIST_ID = "PLCSyzlh9cc8s";
   var STATIONS = {
