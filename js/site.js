@@ -746,9 +746,10 @@
   // Paste the LBMM YouTube playlist ID here (the part after "list=" in its URL).
   // Edit the playlist on YouTube, not here: the player always plays its current saved order.
   var LBMM_PLAYLIST_ID = "PLXQeJm9ZPN7A";
-  // LBMM Radio, the newer playlist. It sits first on the dial, before the Long Beach artists playlist.
+  // The site's "LBMM Radio" station plays the newer playlist (titled "LBMM Radio 2" on YouTube).
+  // It sits first on the dial. The older playlist above shows on the site as "LBMM Radio 2".
   // Also listed in CHANNELS in tools/refresh-songs.py, so its Songs list fills in.
-  var LBMM2_PLAYLIST_ID = "PLa5oBqltZSSc";
+  var LBMM2_PLAYLIST_ID = "PLCSyzlh9cc8s";
   var STATIONS = {
     kkjz: { name: "KJazz 88.1", short: "KJazz", needle: 6.5, site: "https://kkjz.org",
             stream: "https://streaming.live365.com/a49833" },
@@ -756,7 +757,7 @@
             stream: "https://ice5.securenetsystems.net/KLBP" },
     lbmm2: { name: "LBMM Radio", short: "LBMM Radio", needle: 85, site: "",
             youtube: LBMM2_PLAYLIST_ID },
-    lbmm: { name: "LBMM Radio: Long Beach artists", short: "LBMM", needle: 93, site: "",
+    lbmm: { name: "LBMM Radio 2", short: "LBMM Radio 2", needle: 93, site: "",
             youtube: LBMM_PLAYLIST_ID }
   };
 
