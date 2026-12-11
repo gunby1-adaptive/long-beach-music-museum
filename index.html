@@ -52,7 +52,7 @@
     </nav>
     <!-- ============ LBMM RADIO + TUNER ============
          One tap plays the last station picked. The arrow opens an old-school tuner
-         with three presets. Stations and the LBMM playlist are set in js/site.js (STATIONS). -->
+         with four presets. Stations and the LBMM playlist are set in js/site.js (STATIONS). -->
     <div class="radio" data-radio>
       <button class="radio-btn" type="button" aria-pressed="false" data-radio-play>
         <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -76,9 +76,8 @@
         <div class="presets" role="radiogroup" aria-label="Stations">
           <button type="button" role="radio" aria-checked="false" data-station="kkjz"><b>KJazz</b><small>88.1 · Jazz and blues</small></button>
           <button type="button" role="radio" aria-checked="false" data-station="klbp"><b>KLBP</b><small>99.1 · Long Beach Public Radio</small></button>
+          <button type="button" role="radio" aria-checked="false" data-station="lbmm2"><b>LBMM Radio</b></button>
           <button type="button" role="radio" aria-checked="false" data-station="lbmm"><b>LBMM</b><small>Long Beach artists playlist</small></button>
-          <!-- KLBM, the museum's second station: shows once its playlist ID is set in js/site.js -->
-          <button type="button" role="radio" aria-checked="false" data-station="klbm" hidden><b>KLBM</b><small>The museum's second station</small></button>
         </div>
         <div class="tuner-bar">
           <button class="tuner-play" type="button" aria-pressed="false" aria-label="Play">

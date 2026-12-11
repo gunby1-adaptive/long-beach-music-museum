@@ -21,8 +21,8 @@ import urllib.request
 from pathlib import Path
 
 CHANNELS = [
-    "PLXQeJm9ZPN7A",   # LBMM Radio
-    # "PL...",         # KLBM, the museum's second station: add its playlist ID here
+    "PLXQeJm9ZPN7A",   # LBMM: Long Beach artists
+    "PLa5oBqltZSSc",   # LBMM Radio
 ]
 
 OUT = Path(__file__).resolve().parent.parent / "js" / "songs.js"

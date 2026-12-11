@@ -739,29 +739,26 @@
 
   /* =========================================================
      LBMM RADIO + TUNER
-     Three presets. KJazz and KLBP are live audio streams the waves can
+     Four presets. KJazz and KLBP are live audio streams the waves can
      read. LBMM plays a YouTube playlist in a small visible window
      (YouTube requires the player to be visible).
      ========================================================= */
   // Paste the LBMM YouTube playlist ID here (the part after "list=" in its URL).
   // Edit the playlist on YouTube, not here: the player always plays its current saved order.
   var LBMM_PLAYLIST_ID = "PLXQeJm9ZPN7A";
-  // KLBM, the museum's second station (not live yet): paste its playlist ID here and
-  // its preset button appears. Also add the ID to CHANNELS in tools/refresh-songs.py
-  // and run it, so its Songs list fills in.
-  var KLBM_PLAYLIST_ID = "";
+  // LBMM Radio, the newer playlist. It sits first on the dial, before the Long Beach artists playlist.
+  // Also listed in CHANNELS in tools/refresh-songs.py, so its Songs list fills in.
+  var LBMM2_PLAYLIST_ID = "PLa5oBqltZSSc";
   var STATIONS = {
     kkjz: { name: "KJazz 88.1", short: "KJazz", needle: 6.5, site: "https://kkjz.org",
             stream: "https://streaming.live365.com/a49833" },
     klbp: { name: "KLBP 99.1 Long Beach Public Radio", short: "KLBP", needle: 56, site: "https://www.klbp.org",
             stream: "https://ice5.securenetsystems.net/KLBP" },
+    lbmm2: { name: "LBMM Radio", short: "LBMM Radio", needle: 85, site: "",
+            youtube: LBMM2_PLAYLIST_ID },
     lbmm: { name: "LBMM Radio: Long Beach artists", short: "LBMM", needle: 93, site: "",
-            youtube: LBMM_PLAYLIST_ID },
-    klbm: { name: "KLBM: the museum's second station", short: "KLBM", needle: 97, site: "",
-            youtube: KLBM_PLAYLIST_ID }
+            youtube: LBMM_PLAYLIST_ID }
   };
-  if (!KLBM_PLAYLIST_ID) delete STATIONS.klbm;
-  else STATIONS.lbmm.needle = 85;
 
   var radioWrap = document.querySelector("[data-radio]");
   var radio = document.querySelector(".radio-audio");

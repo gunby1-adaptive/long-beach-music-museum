@@ -3,334 +3,9 @@
 window.LBMM_SONGS = {
  "PLXQeJm9ZPN7A": [
   {
-   "id": "MJGbkgYFCjQ",
-   "a": "WAR",
-   "t": "Platinum Jazz"
-  },
-  {
-   "id": "XeIQtJiucK0",
-   "a": "WAR",
-   "t": "Galaxy"
-  },
-  {
-   "id": "i7gC5-82Cl8",
-   "a": "The Pyramids",
-   "t": "Penetration"
-  },
-  {
-   "id": "liSwJDJtmPw",
-   "a": "No Doubt",
-   "t": "Just A Girl"
-  },
-  {
-   "id": "mgNDd7j1mXs",
-   "a": "Snoop Dogg",
-   "t": "Who Am I (What’s My Name)?"
-  },
-  {
-   "id": "WzAPgUpAWMI",
-   "a": "Thelma Houston",
-   "t": "Don't Leave Me This Way"
-  },
-  {
-   "id": "2l5hR3WKL8I",
-   "a": "Sublime",
-   "t": "Santeria"
-  },
-  {
-   "id": "B0ERxfxD4eA",
-   "a": "Professor Longhair",
-   "t": "Tell Me Pretty Baby (Live)"
-  },
-  {
-   "id": "AkoQmIWzSak",
-   "a": "Burning Spear",
-   "t": "People of the World"
-  },
-  {
-   "id": "c9o6doenDz4",
-   "a": "WAR",
-   "t": "L.A. Sunshine"
-  },
-  {
-   "id": "UC8JSS6O7OU",
-   "a": "GIVĒON",
-   "t": "Heartbreak Anniversary"
-  },
-  {
-   "id": "KKm_EgDI_-E",
-   "a": "Nitty Gritty Dirt Band",
-   "t": "Mr. Bojangles"
-  },
-  {
-   "id": "l3Re2-scHUI",
-   "a": "Warren G",
-   "t": "Regulate"
-  },
-  {
-   "id": "hKPLcnXfTy4",
-   "a": "Jenni Rivera",
-   "t": "Inolvidable"
-  },
-  {
-   "id": "sH0Qda32IKM",
-   "a": "WAR",
-   "t": "Why Can't We Be Friends?"
-  },
-  {
-   "id": "sSnxwnPkgas",
-   "a": "Muddy Waters",
-   "t": "(I'm Your) Hoochie Coochie Man"
-  },
-  {
-   "id": "7JP_kl2aG_g",
-   "a": "Chuck Berry",
-   "t": "You Can't Catch Me"
-  },
-  {
-   "id": "dewlH6HSDzk",
-   "a": "The Carpenters",
-   "t": "Top Of The World (Single Mix)"
-  },
-  {
-   "id": "A-rxsaA68-U",
-   "a": "Bunny Wailer",
-   "t": "Get Up Stand Up"
-  },
-  {
-   "id": "6JHu3b-pbh8",
-   "a": "Frank Ocean",
-   "t": "Thinkin Bout You"
-  },
-  {
-   "id": "_86iwnPKzBY",
-   "a": "WAR",
-   "t": "The Cisco Kid"
-  },
-  {
-   "id": "hWGNJYNDBd0",
-   "a": "Cold War Kids",
-   "t": "Hang Me Up To Dry"
-  },
-  {
-   "id": "2h3GQk_43eE",
-   "a": "Tha Eastsidaz",
-   "t": "LBC Thang"
-  },
-  {
-   "id": "aN5pFgh_6fQ",
-   "a": "Burning Spear",
-   "t": "This Experience"
-  },
-  {
-   "id": "Gk4CwPQCbAE",
-   "a": "Melissa Etheridge",
-   "t": "Come To My Window"
-  },
-  {
-   "id": "Is1-Y6J04gE",
-   "a": "Long Beach Dub Allstars",
-   "t": "Sunny Hours"
-  },
-  {
-   "id": "OLyF0EFXU28",
-   "a": "WAR",
-   "t": "Slippin' Into Darkness"
-  },
-  {
-   "id": "BsrqKE1iqqo",
-   "a": "WAR",
-   "t": "Low Rider"
-  },
-  {
-   "id": "AhUWl0u61wc",
-   "a": "Rival Sons",
-   "t": "Pressure and Time"
-  },
-  {
-   "id": "TpI9iTVuId0",
-   "a": "Spike Jones and His City Slickers",
-   "t": "Cocktails for Two"
-  },
-  {
-   "id": "yXuUOAGlNbE",
-   "a": "Vince Staples",
-   "t": "Big Fish"
-  },
-  {
-   "id": "MYCRIykylOc",
-   "a": "WAR, Eric Burdon",
-   "t": "Spill The Wine"
-  },
-  {
-   "id": "ggv-0PBmkcg",
-   "a": "half•alive",
-   "t": "still feel."
-  },
-  {
-   "id": "QAlf8KhBgEA",
-   "a": "Lupillo Rivera",
-   "t": "Sufriendo a Solas"
-  },
-  {
-   "id": "pMfKZhhBDMQ",
-   "a": "Bad Religion",
-   "t": "Los Angeles Is Burning"
-  },
-  {
-   "id": "RNTHZXYbQ_w",
-   "a": "WAR",
-   "t": "Me And Baby Brother"
-  },
-  {
-   "id": "M268Csnue9I",
-   "a": "The Carpenters",
-   "t": "(They Long To Be) Close To You"
-  },
-  {
-   "id": "oavp_k4RAkc",
-   "a": "B.B. King",
-   "t": "Hummingbird"
-  },
-  {
-   "id": "NOhutQ6aS3U",
-   "a": "Nate Dogg",
-   "t": "Never Leave Me Alone"
-  },
-  {
-   "id": "G0Qy5qNB6MI",
-   "a": "The Streetwalkin' Cheetahs",
-   "t": "Trigger Happy"
-  },
-  {
-   "id": "6Od99jV54WQ",
-   "a": "WAR",
-   "t": "The World Is A Ghetto"
-  },
-  {
-   "id": "jTuNUZEFBJk",
-   "a": "Marilyn Horne",
-   "t": "Carmen"
-  },
-  {
-   "id": "3KQyghXsXiM",
-   "a": "Sublime",
-   "t": "What I Got"
-  },
-  {
-   "id": "IHp5Y4S3IJQ",
-   "a": "GIVĒON",
-   "t": "Like I Want You"
-  },
-  {
-   "id": "ZoysASjKGJU",
-   "a": "WAR",
-   "t": "Slowly We Walk Together"
-  },
-  {
-   "id": "imYl5AegGDM",
-   "a": "Snoop Dogg",
-   "t": "Drop It Like It's Hot"
-  },
-  {
-   "id": "201k02yBgS4",
-   "a": "Nitty Gritty Dirt Band",
-   "t": "Fishin' in the Dark"
-  },
-  {
-   "id": "JDZXfvLwWjY",
-   "a": "Jenni Rivera",
-   "t": "De Contrabando"
-  },
-  {
-   "id": "B2OO8RSxymU",
-   "a": "Cold War Kids",
-   "t": "First"
-  },
-  {
-   "id": "VMUt8KdDtTY",
-   "a": "Howlin' Wolf",
-   "t": "Smokestack Lightning"
-  },
-  {
-   "id": "1fYHf7uhEyc",
-   "a": "Tha Dogg Pound",
-   "t": "Let’s Play House"
-  },
-  {
-   "id": "KSGPil47yfc",
-   "a": "The Pyramids",
-   "t": "Here Comes Marsha"
-  },
-  {
-   "id": "uRJDQSojG4c",
-   "a": "WAR",
-   "t": "Summer"
-  },
-  {
-   "id": "Q7uiJcxIsK4",
-   "a": "No Doubt",
-   "t": "Don't Speak"
-  },
-  {
-   "id": "6ZfLolMXA20",
-   "a": "Bunny Wailer",
-   "t": "Scheme Of Things"
-  },
-  {
-   "id": "w0JbfiD51xA",
-   "a": "Vince Staples",
-   "t": "Norf Norf"
-  },
-  {
-   "id": "KjNakOSIFXo",
-   "a": "Long Beach Dub Allstars",
-   "t": "Rosarito"
-  },
-  {
    "id": "wln_zQsynNY",
    "a": "Eric Burdon & War",
    "t": "Spirit/Love Is All Around/Mystery Train (Live, 1971)"
-  },
-  {
-   "id": "9cHbvRUALrc",
-   "a": "Frank Ocean",
-   "t": "Pink + White"
-  },
-  {
-   "id": "aE57fbK7KoE",
-   "a": "The Streetwalkin' Cheetahs",
-   "t": "Know Your Product"
-  },
-  {
-   "id": "LODO3yO1jI8",
-   "a": "Lupillo Rivera",
-   "t": "El Moreño"
-  },
-  {
-   "id": "IGXhpFz6aAA",
-   "a": "WAR",
-   "t": "War Is Coming! War Is Coming!"
-  },
-  {
-   "id": "CQ4dBgGMJt4",
-   "a": "Melissa Etheridge",
-   "t": "I'm The Only One"
-  },
-  {
-   "id": "89bCbNfPKn4",
-   "a": "Tha Eastsidaz",
-   "t": "G'D Up"
-  },
-  {
-   "id": "ntuZLf2lnqM",
-   "a": "Pinetop Perkins",
-   "t": "Pinetop's Boogie Woogie"
-  },
-  {
-   "id": "FCibXq0DbV4",
-   "a": "half•alive",
-   "t": "arrow"
   },
   {
    "id": "U5pX4mRQcFo",
@@ -338,139 +13,49 @@ window.LBMM_SONGS = {
    "t": "All Day Music"
   },
   {
-   "id": "BFA1NVO81-A",
-   "a": "Spike Jones and His City Slickers",
-   "t": "You Always Hurt The One You Love"
-  },
-  {
-   "id": "la_A3YOsT0E",
-   "a": "Rival Sons",
-   "t": "Do Your Worst"
-  },
-  {
-   "id": "ByuVlGqMRdo",
-   "a": "Bad Religion",
-   "t": "Sorrow"
-  },
-  {
-   "id": "r4l9bFqgMaQ",
-   "a": "Frank Ocean",
-   "t": "Nights"
-  },
-  {
-   "id": "il6j7g6KuBs",
-   "a": "WAR",
-   "t": "River Niger"
-  },
-  {
-   "id": "zPh583U_wLM",
-   "a": "Spike Jones and His City Slickers",
-   "t": "Leave The Dishes In The Sink, Ma"
-  },
-  {
-   "id": "nl-VJkCwjf0",
-   "a": "Spike Jones and His City Slickers",
-   "t": "Jamboree Jones"
-  },
-  {
-   "id": "CoD9jvZ3098",
-   "a": "Nitty Gritty Dirt Band",
-   "t": "The Times They Are A-Changin’"
-  },
-  {
-   "id": "0MytjejhWIc",
-   "a": "Nitty Gritty Dirt Band",
-   "t": "Going up the Country"
-  },
-  {
-   "id": "4bh4CxJEFD0",
-   "a": "Nitty Gritty Dirt Band",
-   "t": "I Saw The Light"
-  },
-  {
-   "id": "Md7ezqkphmg",
-   "a": "Nat King Cole",
-   "t": "Rex Rhumba"
-  },
-  {
-   "id": "lPa76Iy24y8",
-   "a": "Nat King Cole",
-   "t": "Swingin' The Blues"
-  },
-  {
-   "id": "j1qvzlVHnXk",
-   "a": "Nat King Cole",
-   "t": "Lester Leaps In"
-  },
-  {
-   "id": "Fw9aHst1IMM",
-   "a": "Nat King Cole",
-   "t": "Too Marvelous For Words"
-  },
-  {
-   "id": "M8BKnLJCpY0",
-   "a": "Nat King Cole",
-   "t": "How Deep Is The Ocean"
-  },
-  {
    "id": "5-kf3csDkzM",
    "a": "Nat King Cole",
    "t": "Dream A Little Dream Of Me"
   },
   {
-   "id": "57WS-uC-X8Q",
-   "a": "Canned Heat",
-   "t": "Same All Over"
+   "id": "JHVCs6Av_rQ",
+   "a": "Billy Strange",
+   "t": "Guillermo's Guitar"
   },
   {
-   "id": "Ae1dHxIYQYQ",
-   "a": "Charles Whitehead",
-   "t": "Downtown Long Beach"
+   "id": "6Od99jV54WQ",
+   "a": "WAR",
+   "t": "The World Is A Ghetto"
   },
   {
-   "id": "ERJYiK02t-A",
-   "a": "Mike Cook featuring Harold Ray Brown",
-   "t": "Feeling Allright"
+   "id": "ntuZLf2lnqM",
+   "a": "Pinetop Perkins",
+   "t": "Pinetop's Boogie Woogie"
   },
   {
-   "id": "x3qGq9Fq16o",
-   "a": "Mike Cook",
-   "t": "In Tha Rain"
+   "id": "CxFXwpFtII0",
+   "a": "Zack de la Rocha",
+   "t": "C.I.A. (Criminals In Action)"
   },
   {
-   "id": "U-OhVdbjA14",
-   "a": "Natural Hi-Fi featuring Michael Cook",
-   "t": "Intuition"
+   "id": "WtzaZcPKhyA",
+   "a": "The Carpenters",
+   "t": "Sing"
   },
   {
-   "id": "zLydq310_C4",
+   "id": "XeIQtJiucK0",
    "a": "WAR",
    "t": "Galaxy"
   },
   {
-   "id": "fD7UP_gCW_g",
-   "a": "WAR",
-   "t": "What If"
+   "id": "CQ4dBgGMJt4",
+   "a": "Melissa Etheridge",
+   "t": "I'm The Only One"
   },
   {
-   "id": "6ZktNItwexo",
-   "a": "No Doubt",
-   "t": "Spiderwebs"
-  },
-  {
-   "id": "PX66CW-gi1I",
-   "a": "The Pyramids",
-   "t": "Out Of Limits"
-  },
-  {
-   "id": "484vkSXicak",
-   "a": "The Pyramids",
-   "t": "Midnight Run"
-  },
-  {
-   "id": "rZSMp-_CYpA",
-   "a": "The Pyramids",
-   "t": "Bikini Drag"
+   "id": "QAlf8KhBgEA",
+   "a": "Lupillo Rivera",
+   "t": "Sufriendo a Solas"
   },
   {
    "id": "jNn_UoI97GU",
@@ -478,9 +63,214 @@ window.LBMM_SONGS = {
    "t": "Please Mr. Postman"
   },
   {
-   "id": "WbmxfvXdABM",
+   "id": "AkoQmIWzSak",
+   "a": "Burning Spear",
+   "t": "People of the World"
+  },
+  {
+   "id": "hWGNJYNDBd0",
+   "a": "Cold War Kids",
+   "t": "Hang Me Up To Dry"
+  },
+  {
+   "id": "1fYHf7uhEyc",
+   "a": "Tha Dogg Pound",
+   "t": "Let’s Play House"
+  },
+  {
+   "id": "ggv-0PBmkcg",
+   "a": "half•alive",
+   "t": "still feel."
+  },
+  {
+   "id": "uRJDQSojG4c",
+   "a": "WAR",
+   "t": "Summer"
+  },
+  {
+   "id": "sH0Qda32IKM",
+   "a": "WAR",
+   "t": "Why Can't We Be Friends?"
+  },
+  {
+   "id": "0MytjejhWIc",
+   "a": "Nitty Gritty Dirt Band",
+   "t": "Going up the Country"
+  },
+  {
+   "id": "vrukHPyeHb0",
+   "a": "WAR",
+   "t": "River Niger"
+  },
+  {
+   "id": "G0Qy5qNB6MI",
+   "a": "The Streetwalkin' Cheetahs",
+   "t": "Trigger Happy"
+  },
+  {
+   "id": "yY8C7z9skDI",
+   "a": "The Runaways",
+   "t": "Wild Thing (Sandy West)"
+  },
+  {
+   "id": "B0ERxfxD4eA",
+   "a": "Professor Longhair",
+   "t": "Tell Me Pretty Baby (Live)"
+  },
+  {
+   "id": "aE57fbK7KoE",
+   "a": "The Streetwalkin' Cheetahs",
+   "t": "Know Your Product"
+  },
+  {
+   "id": "imYl5AegGDM",
+   "a": "Snoop Dogg",
+   "t": "Drop It Like It's Hot"
+  },
+  {
+   "id": "0hcc5cPKYps",
+   "a": "Suburban Lawns",
+   "t": "Where In The World"
+  },
+  {
+   "id": "la_A3YOsT0E",
+   "a": "Rival Sons",
+   "t": "Do Your Worst"
+  },
+  {
+   "id": "lPa76Iy24y8",
+   "a": "Nat King Cole",
+   "t": "Swingin' The Blues"
+  },
+  {
+   "id": "nl-VJkCwjf0",
+   "a": "Spike Jones and His City Slickers",
+   "t": "Jamboree Jones"
+  },
+  {
+   "id": "ncz1AXNOYYA",
+   "a": "Suburban Lawns",
+   "t": "Pioneers"
+  },
+  {
+   "id": "7JP_kl2aG_g",
+   "a": "Chuck Berry",
+   "t": "You Can't Catch Me"
+  },
+  {
+   "id": "M268Csnue9I",
    "a": "The Carpenters",
-   "t": "(They Long to Be) Close to You"
+   "t": "(They Long To Be) Close To You"
+  },
+  {
+   "id": "M8BKnLJCpY0",
+   "a": "Nat King Cole",
+   "t": "How Deep Is The Ocean"
+  },
+  {
+   "id": "vjyuxQXSVWw",
+   "a": "WAR",
+   "t": "Four Cornered Room"
+  },
+  {
+   "id": "ByuVlGqMRdo",
+   "a": "Bad Religion",
+   "t": "Sorrow"
+  },
+  {
+   "id": "TpI9iTVuId0",
+   "a": "Spike Jones and His City Slickers",
+   "t": "Cocktails for Two"
+  },
+  {
+   "id": "fD7UP_gCW_g",
+   "a": "WAR",
+   "t": "What If"
+  },
+  {
+   "id": "UC8JSS6O7OU",
+   "a": "GIVĒON",
+   "t": "Heartbreak Anniversary"
+  },
+  {
+   "id": "w0JbfiD51xA",
+   "a": "Vince Staples",
+   "t": "Norf Norf"
+  },
+  {
+   "id": "B2OO8RSxymU",
+   "a": "Cold War Kids",
+   "t": "First"
+  },
+  {
+   "id": "9-aUH5HuhN0",
+   "a": "WAR",
+   "t": "Life (Is So Strange)"
+  },
+  {
+   "id": "l3Re2-scHUI",
+   "a": "Warren G",
+   "t": "Regulate"
+  },
+  {
+   "id": "ERJYiK02t-A",
+   "a": "Mike Cook featuring Harold Ray Brown",
+   "t": "Feeling Allright"
+  },
+  {
+   "id": "liSwJDJtmPw",
+   "a": "No Doubt",
+   "t": "Just A Girl"
+  },
+  {
+   "id": "rZSMp-_CYpA",
+   "a": "The Pyramids",
+   "t": "Bikini Drag"
+  },
+  {
+   "id": "yXuUOAGlNbE",
+   "a": "Vince Staples",
+   "t": "Big Fish"
+  },
+  {
+   "id": "IHp5Y4S3IJQ",
+   "a": "GIVĒON",
+   "t": "Like I Want You"
+  },
+  {
+   "id": "_EBvXpjudf8",
+   "a": "The Runaways",
+   "t": "Cherry Bomb"
+  },
+  {
+   "id": "KKm_EgDI_-E",
+   "a": "Nitty Gritty Dirt Band",
+   "t": "Mr. Bojangles"
+  },
+  {
+   "id": "JA4IGhVYumo",
+   "a": "Suburban Lawns",
+   "t": "Flying Saucer Safari"
+  },
+  {
+   "id": "RNTHZXYbQ_w",
+   "a": "WAR",
+   "t": "Me And Baby Brother"
+  },
+  {
+   "id": "1Z7wQT-IH-A",
+   "a": "The Runaways",
+   "t": "Is It Day Or Night?"
+  },
+  {
+   "id": "mgNDd7j1mXs",
+   "a": "Snoop Dogg",
+   "t": "Who Am I (What’s My Name)?"
+  },
+  {
+   "id": "X9o2RHQooig",
+   "a": "Billy Strange",
+   "t": "A Touch Of Tabasco"
   },
   {
    "id": "4nO4W1_jea8",
@@ -488,9 +278,731 @@ window.LBMM_SONGS = {
    "t": "Yesterday Once More"
   },
   {
-   "id": "WtzaZcPKhyA",
+   "id": "BsrqKE1iqqo",
+   "a": "WAR",
+   "t": "Low Rider"
+  },
+  {
+   "id": "xU0VgA9-QDE",
+   "a": "J Boog",
+   "t": "Here I Am ft. Fiji"
+  },
+  {
+   "id": "OLyF0EFXU28",
+   "a": "WAR",
+   "t": "Slippin' Into Darkness"
+  },
+  {
+   "id": "_86iwnPKzBY",
+   "a": "WAR",
+   "t": "The Cisco Kid"
+  },
+  {
+   "id": "3KQyghXsXiM",
+   "a": "Sublime",
+   "t": "What I Got"
+  },
+  {
+   "id": "zLydq310_C4",
+   "a": "WAR",
+   "t": "Galaxy"
+  },
+  {
+   "id": "Md7ezqkphmg",
+   "a": "Nat King Cole",
+   "t": "Rex Rhumba"
+  },
+  {
+   "id": "PC6g-N6YiiE",
+   "a": "Crystal Antlers",
+   "t": "Rattlesnake"
+  },
+  {
+   "id": "6JHu3b-pbh8",
+   "a": "Frank Ocean",
+   "t": "Thinkin Bout You"
+  },
+  {
+   "id": "U-OhVdbjA14",
+   "a": "Natural Hi-Fi featuring Michael Cook",
+   "t": "Intuition"
+  },
+  {
+   "id": "MJGbkgYFCjQ",
+   "a": "WAR",
+   "t": "Platinum Jazz"
+  },
+  {
+   "id": "4bh4CxJEFD0",
+   "a": "Nitty Gritty Dirt Band",
+   "t": "I Saw The Light"
+  },
+  {
+   "id": "zPh583U_wLM",
+   "a": "Spike Jones and His City Slickers",
+   "t": "Leave The Dishes In The Sink, Ma"
+  },
+  {
+   "id": "sgcO4kgknwg",
+   "a": "Billy Strange",
+   "t": "House Of The Rising Sun"
+  },
+  {
+   "id": "eJ3e-qpfMS0",
+   "a": "Billy Strange",
+   "t": "Walk, Don't Run '64"
+  },
+  {
+   "id": "Q7uiJcxIsK4",
+   "a": "No Doubt",
+   "t": "Don't Speak"
+  },
+  {
+   "id": "r4l9bFqgMaQ",
+   "a": "Frank Ocean",
+   "t": "Nights"
+  },
+  {
+   "id": "484vkSXicak",
+   "a": "The Pyramids",
+   "t": "Midnight Run"
+  },
+  {
+   "id": "89bCbNfPKn4",
+   "a": "Tha Eastsidaz",
+   "t": "G'D Up"
+  },
+  {
+   "id": "NOhutQ6aS3U",
+   "a": "Nate Dogg",
+   "t": "Never Leave Me Alone"
+  },
+  {
+   "id": "i7gC5-82Cl8",
+   "a": "The Pyramids",
+   "t": "Penetration"
+  },
+  {
+   "id": "pMfKZhhBDMQ",
+   "a": "Bad Religion",
+   "t": "Los Angeles Is Burning"
+  },
+  {
+   "id": "2h3GQk_43eE",
+   "a": "Tha Eastsidaz",
+   "t": "LBC Thang"
+  },
+  {
+   "id": "aJRuEJGaT5c",
+   "a": "Eric Burdon",
+   "t": "They Can't Take Away Our Music"
+  },
+  {
+   "id": "x3qGq9Fq16o",
+   "a": "Mike Cook",
+   "t": "In Tha Rain"
+  },
+  {
+   "id": "CLishDbwy9c",
+   "a": "Zack de la Rocha",
+   "t": "Digging For Windows"
+  },
+  {
+   "id": "PX66CW-gi1I",
+   "a": "The Pyramids",
+   "t": "Out Of Limits"
+  },
+  {
+   "id": "9cHbvRUALrc",
+   "a": "Frank Ocean",
+   "t": "Pink + White"
+  },
+  {
+   "id": "jTuNUZEFBJk",
+   "a": "Marilyn Horne",
+   "t": "Carmen"
+  },
+  {
+   "id": "JDZXfvLwWjY",
+   "a": "Jenni Rivera",
+   "t": "De Contrabando"
+  },
+  {
+   "id": "IGXhpFz6aAA",
+   "a": "WAR",
+   "t": "War Is Coming! War Is Coming!"
+  },
+  {
+   "id": "dewlH6HSDzk",
    "a": "The Carpenters",
-   "t": "Sing"
+   "t": "Top Of The World (Single Mix)"
+  },
+  {
+   "id": "oavp_k4RAkc",
+   "a": "B.B. King",
+   "t": "Hummingbird"
+  },
+  {
+   "id": "aN5pFgh_6fQ",
+   "a": "Burning Spear",
+   "t": "This Experience"
+  },
+  {
+   "id": "m54wv2wrhsU",
+   "a": "Billy Strange",
+   "t": "The James Bond Theme"
+  },
+  {
+   "id": "2l5hR3WKL8I",
+   "a": "Sublime",
+   "t": "Santeria"
+  },
+  {
+   "id": "Fw9aHst1IMM",
+   "a": "Nat King Cole",
+   "t": "Too Marvelous For Words"
+  },
+  {
+   "id": "Gk4CwPQCbAE",
+   "a": "Melissa Etheridge",
+   "t": "Come To My Window"
+  },
+  {
+   "id": "9pvxTXFaW1Y",
+   "a": "WAR",
+   "t": "Don't Let No One Get You Down"
+  },
+  {
+   "id": "3SHZLPCA3cg",
+   "a": "1965 Satisfaction",
+   "t": "Billy Strange on Hollywood A Go Go"
+  },
+  {
+   "id": "Ae1dHxIYQYQ",
+   "a": "Charles Whitehead",
+   "t": "Downtown Long Beach"
+  },
+  {
+   "id": "CXHFPn8EDfk",
+   "a": "Suburban Lawns",
+   "t": "Intellectual Rock"
+  },
+  {
+   "id": "VMUt8KdDtTY",
+   "a": "Howlin' Wolf",
+   "t": "Smokestack Lightning"
+  },
+  {
+   "id": "_vznO-0U7IY",
+   "a": "Billy Strange",
+   "t": "Thunderball"
+  },
+  {
+   "id": "57WS-uC-X8Q",
+   "a": "Canned Heat",
+   "t": "Same All Over"
+  }
+ ],
+ "PLa5oBqltZSSc": [
+  {
+   "id": "WwhyEq0_XgI",
+   "a": "The Anti Groupies",
+   "t": "I Can't"
+  },
+  {
+   "id": "DelhLppPSxY",
+   "a": "Avenged Sevenfold",
+   "t": "Hail To The King"
+  },
+  {
+   "id": "v-D-fn-Z04w",
+   "a": "Bad Religion",
+   "t": "21st Century (Digital Boy)"
+  },
+  {
+   "id": "RydVTPRbWDQ",
+   "a": "Bernie Pearl",
+   "t": "Jesus Is on the Main Line (feat. Barbara Morrison)"
+  },
+  {
+   "id": "s7w8bVSnE8I",
+   "a": "Bernie Pearl",
+   "t": "Papa Blues"
+  },
+  {
+   "id": "2hsqncUT6Vk",
+   "a": "Chadwick Bishop",
+   "t": "The New Now (feat. Ashanti Dykes -ASE))"
+  },
+  {
+   "id": "jR7vj_FXmFA",
+   "a": "Chadwick Bishop",
+   "t": "Mr. Nobody Cares (feat. Tommy Domino)"
+  },
+  {
+   "id": "-ys_2Y9sOiA",
+   "a": "Chicano Mosh",
+   "t": "Payaso Triste"
+  },
+  {
+   "id": "Qbe3oSfUG00",
+   "a": "Cold War Kids",
+   "t": "Love Is Mystical"
+  },
+  {
+   "id": "3_mmnFtiB48",
+   "a": "Cold War Kids",
+   "t": "First"
+  },
+  {
+   "id": "MsFpFmjPCe4",
+   "a": "Dead Poet Society",
+   "t": "My Condition"
+  },
+  {
+   "id": "vatNMshZVfU",
+   "a": "DENGUE FEVER",
+   "t": "One Thousand Tears of a Tarantula Dir: Mischa Livingstone"
+  },
+  {
+   "id": "1EFXgnpzBmA",
+   "a": "Dengue Fever",
+   "t": "Tiger Phone Card"
+  },
+  {
+   "id": "3DhIjT6T_qo",
+   "a": "DEVOvision",
+   "t": "Fresh"
+  },
+  {
+   "id": "Ga_eP6vIHnQ",
+   "a": "DEVOvision",
+   "t": "Girl U Want"
+  },
+  {
+   "id": "-lYZMrWl_pM",
+   "a": "Domino",
+   "t": "Getto Jam"
+  },
+  {
+   "id": "sj_fc6bG8aE",
+   "a": "DREAMCAR",
+   "t": "Kill for Candy"
+  },
+  {
+   "id": "UkiMAu0TbB8",
+   "a": "DREAMCAR",
+   "t": "Born To Lie"
+  },
+  {
+   "id": "g3CjnucDEC0",
+   "a": "\"Insane\" by Familiar Faces",
+   "t": "Long Beach CA"
+  },
+  {
+   "id": "LjTxcK2ufHk",
+   "a": "Frank Ocean",
+   "t": "Lost"
+  },
+  {
+   "id": "uzS3WG6__G4",
+   "a": "Frank Ocean",
+   "t": "Pink + White"
+  },
+  {
+   "id": "Dlz_XHeUUis",
+   "a": "Frank Ocean",
+   "t": "White Ferrari"
+  },
+  {
+   "id": "27rKrR424cA",
+   "a": "Guns N' Roses",
+   "t": "Mr. Brownstone"
+  },
+  {
+   "id": "q6fgVVlPl08",
+   "a": "J Boog",
+   "t": "Let's Do It Again"
+  },
+  {
+   "id": "ooUHVkVyum0",
+   "a": "Janiva Magness",
+   "t": "I'm Just A Prisoner (Of Your Good Lovin')"
+  },
+  {
+   "id": "_KzREJf5Crs",
+   "a": "Diana Reyes feat. Jenni Rivera",
+   "t": "Ajustando Cuentas"
+  },
+  {
+   "id": "42zg_kh-8yo",
+   "a": "Jenni Rivera",
+   "t": "Mi Vida Loca"
+  },
+  {
+   "id": "RkWIUmLgZ_Q",
+   "a": "Jenni Rivera",
+   "t": "No Llega El Olvido (En Vivo Nokia Theater Los Angeles 2010)"
+  },
+  {
+   "id": "aC6qNMKNV-o",
+   "a": "Jenni Rivera",
+   "t": "Basta Ya (Banda) Ft. Marco Antonio Solís"
+  },
+  {
+   "id": "23I943ZWnEU",
+   "a": "Jenni Rivera",
+   "t": "Quisieran Tener Mi Lugar"
+  },
+  {
+   "id": "uLOrxLlpXzw",
+   "a": "Jenni Rivera",
+   "t": "Amaneciste Conmigo (Sentirte En Mi Frío)"
+  },
+  {
+   "id": "qAJYPJ5Q5Xs",
+   "a": "John Lee Hooker",
+   "t": "Boogie Chillun"
+  },
+  {
+   "id": "Si0teRtHY8o",
+   "a": "John Lee Hooker featuring Bonnie Raitt",
+   "t": "I'm In The Mood"
+  },
+  {
+   "id": "xTgKRCXybSM",
+   "a": "A Perfect Circle",
+   "t": "Judith"
+  },
+  {
+   "id": "O8Sl_-reaBo",
+   "a": "The Vandals",
+   "t": "My Girlfriend's Dead"
+  },
+  {
+   "id": "tIpzfs5tBJU",
+   "a": "Julieta Venegas",
+   "t": "Limon Y Sal"
+  },
+  {
+   "id": "NO7EtdR3Dyw",
+   "a": "Tainy, Bad Bunny, Julieta Venegas",
+   "t": "Lo Siento BB:/"
+  },
+  {
+   "id": "wtpTCWF2fjk",
+   "a": "Julieta Venegas",
+   "t": "Andar Conmigo"
+  },
+  {
+   "id": "yhjpA8EYY10",
+   "a": "Kevin Welch",
+   "t": "Millionaire"
+  },
+  {
+   "id": "2C8gBAr1XKU",
+   "a": "KINGS OF CHAOS",
+   "t": "Judgement Day (2022) // Official Music Video // AFM Records"
+  },
+  {
+   "id": "0vZApT1566E",
+   "a": "The Lady Of Rage",
+   "t": "Afro Puffs"
+  },
+  {
+   "id": "uwMUJAmECUo",
+   "a": "Laurie Morvan",
+   "t": "Skinny Chicks"
+  },
+  {
+   "id": "aTrhxmG6HoQ",
+   "a": "Laurie Morvan",
+   "t": "Keep On Believin'"
+  },
+  {
+   "id": "kIt3OGra3Lo",
+   "a": "Lita Ford",
+   "t": "Kiss Me Deadly"
+  },
+  {
+   "id": "mukmIJoaUKc",
+   "a": "Long Beach Dub Allstars",
+   "t": "Kick Down"
+  },
+  {
+   "id": "RSSVaW5fklc",
+   "a": "Long Beach Dub Allstars",
+   "t": "Sunny Hours ft. will.i.am"
+  },
+  {
+   "id": "mEJaK8TCUwU",
+   "a": "Long Beach Dub Allstars",
+   "t": "Listen to D.J.'s"
+  },
+  {
+   "id": "dNNGMeWn3T4",
+   "a": "Long Beach Dub Allstars",
+   "t": "Owens Brothers"
+  },
+  {
+   "id": "brqL2EWgEH8",
+   "a": "Lupillo Rivera",
+   "t": "Despreciado"
+  },
+  {
+   "id": "qqSMqgGuSgU",
+   "a": "Lupillo Rivera, Alemán, Santa Fe Klan, B-Real, Snoop Dogg",
+   "t": "Grandes Ligas"
+  },
+  {
+   "id": "N-aK6JnyFmk",
+   "a": "The Mamas & The Papas",
+   "t": "California Dreamin'"
+  },
+  {
+   "id": "877rDlzOoBo",
+   "a": "Rosalía León",
+   "t": "La Plañidera"
+  },
+  {
+   "id": "rj0konQu-zM",
+   "a": "The Mars Volta",
+   "t": "The Widow"
+  },
+  {
+   "id": "oIvXUNp8HtU",
+   "a": "Melissa Etheridge",
+   "t": "Bring Me Some Water (Live)"
+  },
+  {
+   "id": "-z98w6eO61I",
+   "a": "Melissa Etheridge",
+   "t": "Piece Of My Heart"
+  },
+  {
+   "id": "3kDTC8wP3Po",
+   "a": "Nate Dogg",
+   "t": "Nobody Does It Better"
+  },
+  {
+   "id": "DwGKDF9Y1r4",
+   "a": "Ludacris",
+   "t": "Area Codes ft. Nate Dogg"
+  },
+  {
+   "id": "cLHDx_bbbDc",
+   "a": "New Blues Revolution",
+   "t": "Lately (I Didn't Miss You) performed by New Blues Revolution"
+  },
+  {
+   "id": "R2wRMKJ3_NU",
+   "a": "New Blues Revolution",
+   "t": "Black Widow"
+  },
+  {
+   "id": "jBRfkxUAyOk",
+   "a": "Nitty Gritty Dirt Band",
+   "t": "Fishin' In The Dark"
+  },
+  {
+   "id": "9jN_KKqvT3g",
+   "a": "No Doubt",
+   "t": "BND"
+  },
+  {
+   "id": "NDfSAQdFr2w",
+   "a": "No Doubt",
+   "t": "Move On"
+  },
+  {
+   "id": "6ZktNItwexo",
+   "a": "No Doubt",
+   "t": "Spiderwebs"
+  },
+  {
+   "id": "PiBX-ESFDF0",
+   "a": "No Doubt",
+   "t": "Sunday Morning"
+  },
+  {
+   "id": "RvuVFHTvdaY",
+   "a": "No Doubt",
+   "t": "Underneath It All (Closed Captioned) ft. Lady Saw"
+  },
+  {
+   "id": "QtTj4cramPM",
+   "a": "No Doubt",
+   "t": "Hella Good"
+  },
+  {
+   "id": "uRxDKkbEK8c",
+   "a": "One Day As A Lion",
+   "t": "Last Letter\" (Full Album Stream)"
+  },
+  {
+   "id": "6vYnas6q3Sg",
+   "a": "O.T. Genasis",
+   "t": "CoCo"
+  },
+  {
+   "id": "NyYKPwfMil8",
+   "a": "Paul Williams",
+   "t": "Rainbow Connection"
+  },
+  {
+   "id": "0Gkhol2Q1og",
+   "a": "Daft Punk",
+   "t": "Touch ft. Paul Williams"
+  },
+  {
+   "id": "3L4YrGaR8E4",
+   "a": "Rage Against The Machine",
+   "t": "Bulls On Parade"
+  },
+  {
+   "id": "Rm1nCYOZB-s",
+   "a": "Rage Against The Machine",
+   "t": "Guerrilla Radio"
+  },
+  {
+   "id": "scyC9A6o_Ts",
+   "a": "Rage Against The Machine",
+   "t": "People of the Sun"
+  },
+  {
+   "id": "0u8teXR8VE4",
+   "a": "RATT",
+   "t": "Round And Round"
+  },
+  {
+   "id": "Jb8xVyJr31U",
+   "a": "Rival Sons",
+   "t": "Open My Eyes"
+  },
+  {
+   "id": "Vx60Fsu-w9M",
+   "a": "Rival Sons",
+   "t": "Do Your Worst"
+  },
+  {
+   "id": "e1MaDYbECSg",
+   "a": "Rival Sons",
+   "t": "Pressure and Time"
+  },
+  {
+   "id": "_EBvXpjudf8",
+   "a": "The Runaways",
+   "t": "Cherry Bomb"
+  },
+  {
+   "id": "dtK-GLKymBc",
+   "a": "Snoop Dogg",
+   "t": "Long Beachin' ft. Shawn Louisiana"
+  },
+  {
+   "id": "2soGJXQAQec",
+   "a": "Snoop Dogg",
+   "t": "Who Am I (What's My Name)?"
+  },
+  {
+   "id": "R_q6aRwoV3M",
+   "a": "Snoop Dogg",
+   "t": "California Roll ft. Stevie Wonder"
+  },
+  {
+   "id": "VND7YEXFJR8",
+   "a": "Snoop Dogg",
+   "t": "Gangsta Luv ft. The-Dream"
+  },
+  {
+   "id": "lNOT3Qr-CXI",
+   "a": "Social Distortion",
+   "t": "Ring of Fire"
+  },
+  {
+   "id": "LyoiGuw6BOs",
+   "a": "Social Distortion",
+   "t": "Sick Boys"
+  },
+  {
+   "id": "E3e1ZPR7Obs",
+   "a": "SOFTJAW",
+   "t": "Don't Go Walking Out"
+  },
+  {
+   "id": "MvhIOyvmutE",
+   "a": "Spike Jones and His City Slickers",
+   "t": "Yes We Have No Bananas"
+  },
+  {
+   "id": "lfBdGT4dn4E",
+   "a": "Stacey Q",
+   "t": "Two Of Hearts"
+  },
+  {
+   "id": "UCyc3XFCTy4",
+   "a": "Stacey Q",
+   "t": "Insecurity"
+  },
+  {
+   "id": "XxsSOPkELHo",
+   "a": "Sublime",
+   "t": "Caress Me Down - Español Dub (Scientist Mix)"
+  },
+  {
+   "id": "rmadSGJCzo8",
+   "a": "Sublime",
+   "t": "Badfish"
+  },
+  {
+   "id": "-V97ECdX1nE",
+   "a": "Sublime",
+   "t": "Caress Me Down"
+  },
+  {
+   "id": "dHT2wbJcDOY",
+   "a": "Sublime",
+   "t": "Ensenada"
+  },
+  {
+   "id": "94rTXmHGoQI",
+   "a": "Sublime",
+   "t": "Waiting For My Ruca"
+  },
+  {
+   "id": "UjKeiZLEWsM",
+   "a": "Suburban Lawns",
+   "t": "Janitor"
+  },
+  {
+   "id": "KNwLm8sADTY",
+   "a": "The Dove Shack",
+   "t": "Summertime In The LBC"
+  },
+  {
+   "id": "wcwHYuviVNE",
+   "a": "\"SOL DEL SUR\" OFFICIAL MUSIC VIDEO",
+   "t": "SUN ROOM"
+  },
+  {
+   "id": "lgkxBXN_SC4",
+   "a": "Sweet Nobody",
+   "t": "Revenge"
+  },
+  {
+   "id": "lHrSIIY6i_k",
+   "a": "The Anti Groupies",
+   "t": "Nice is Not an Invite"
+  },
+  {
+   "id": "wawbhXQX2TQ",
+   "a": "The Carpenters",
+   "t": "Yesterday Once More"
+  },
+  {
+   "id": "uXUypWswIV0",
+   "a": "Mack 10 x Tha Dogg Pound",
+   "t": "Nothin' But The Cavi Hit"
   }
  ]
 };
